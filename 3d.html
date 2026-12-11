@@ -338,14 +338,16 @@
     import { RoomEnvironment } from "./assets/vendor/RoomEnvironment.js";
     import { GLTFLoader } from "./assets/vendor/GLTFLoader.js";
 
-    // --- State ---
+    // --- State (Authentic Manufacturer Colorways for each 3D Watch Model) ---
     const MODELS = [
-      { id: "pixel3_champagne", file: "pixel3", name: "Pixel Watch 3 • Champagne", frame: 0xe2c78e, metalness: 0.94, roughness: 0.14, belt: 0x867c72 },
-      { id: "pixel3_rose", file: "pixel3", name: "Pixel Watch 3 • Rose Gold", frame: 0xe3b19c, metalness: 0.94, roughness: 0.15, belt: 0xd9ceba },
-      { id: "ultra_titanium", file: "ultra", name: "Ultra CAD • Titanium", frame: 0x8a909a, metalness: 0.92, roughness: 0.26, belt: 0x1a1c22 },
-      { id: "ultra_rose", file: "ultra", name: "Ultra CAD • Rose Gold", frame: 0xe2b09b, metalness: 0.92, roughness: 0.22, belt: 0xd9ceba },
-      { id: "gw7_rose", file: "gw7", name: "Galaxy Watch 7 • Rose Gold", frame: 0xe3b19c, metalness: 0.92, roughness: 0.22, belt: 0xded3bf },
-      { id: "gw7_silver", file: "gw7", name: "Galaxy Watch 7 • Silver", frame: 0xdde2ea, metalness: 0.94, roughness: 0.16, belt: 0x182032 }
+      { id: "pixel3_obsidian",  file: "pixel3", name: "Pixel Watch 3 • Obsidian",  frame: 0x24272d, metalness: 0.78, roughness: 0.34, belt: 0x1c1e22, dot1: "#2a2e36", dot2: "#16181c" },
+      { id: "pixel3_champagne", file: "pixel3", name: "Pixel Watch 3 • Champagne", frame: 0xdec38d, metalness: 0.94, roughness: 0.14, belt: 0x7e786e, dot1: "#dec38d", dot2: "#7e786e" },
+      { id: "pixel3_silver",    file: "pixel3", name: "Pixel Watch 3 • Porcelain", frame: 0xe2e6ec, metalness: 0.96, roughness: 0.12, belt: 0xdfd9cc, dot1: "#e2e6ec", dot2: "#dfd9cc" },
+      { id: "ultra_gray",       file: "ultra",  name: "Watch Ultra • Titan Gray",  frame: 0x6d737e, metalness: 0.90, roughness: 0.28, belt: 0x22252b, dot1: "#6d737e", dot2: "#22252b" },
+      { id: "ultra_navy",       file: "ultra",  name: "Watch Ultra • Titan Navy",  frame: 0xb8bec7, metalness: 0.92, roughness: 0.24, belt: 0x1d2c48, dot1: "#b8bec7", dot2: "#1d2c48" },
+      { id: "ultra_white",      file: "ultra",  name: "Watch Ultra • Titan White", frame: 0xc8cdd4, metalness: 0.92, roughness: 0.22, belt: 0xe4e5e2, dot1: "#c8cdd4", dot2: "#e4e5e2" },
+      { id: "gw7_green",        file: "gw7",    name: "Galaxy Watch 7 • Green",    frame: 0x4e594f, metalness: 0.86, roughness: 0.26, belt: 0x445044, dot1: "#4e594f", dot2: "#445044" },
+      { id: "gw7_silver",       file: "gw7",    name: "Galaxy Watch 7 • Silver",   frame: 0xd8dde5, metalness: 0.94, roughness: 0.18, belt: 0xd6d1c6, dot1: "#d8dde5", dot2: "#d6d1c6" }
     ];
     const FACES = [
       { id: "botanica", name: "Botanica Gold" },
@@ -483,10 +485,10 @@
             mat.metalness = cfg.metalness;
             mat.roughness = cfg.roughness;
             mat.needsUpdate = true;
-          } else if (n.startsWith("belt") || n === "ultra_strap" || n === "pixel_strap") {
+          } else if (n === "belt" || n === "ultra_strap" || n === "pixel_strap") {
             mat.color.setHex(cfg.belt);
             mat.metalness = 0.04;
-            mat.roughness = cfg.file === "pixel3" ? 0.56 : 0.70;
+            mat.roughness = cfg.file === "pixel3" ? 0.54 : 0.66;
             mat.needsUpdate = true;
           } else if (n === "glass" || n === "ultra_glass" || n === "pixel_glass") {
             mat.transparent = true;
@@ -558,8 +560,8 @@
             root.add(liveScreen);
 
             root.rotation.x = Math.PI / 2;
-            root.scale.setScalar(2.75);
-            root.position.set(0, -0.15, 0);
+            root.scale.setScalar(2.85);
+            root.position.set(0, 0.06, 0.52);
           }
           loadedModels[cfg.file] = root;
           watchRoot.add(root);
@@ -826,7 +828,7 @@
       MODELS.forEach(m => {
         const b = document.createElement("button");
         b.className = "chip" + (state.model === m.id ? " active" : "");
-        b.textContent = m.name;
+        b.innerHTML = `<span class="dot" style="background:linear-gradient(135deg,${m.dot1} 50%,${m.dot2} 50%)"></span>${m.name}`;
         b.onclick = () => { state.model = m.id; buildWatchModel(state.model); renderUI(); };
         mEl.appendChild(b);
       });

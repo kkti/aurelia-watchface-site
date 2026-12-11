@@ -224,6 +224,7 @@
     }
     .card h2 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; margin-bottom: 6px; }
     .card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; flex: 1; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .preview-btn {
       font-size: 12px;
       letter-spacing: 0.08em;
@@ -231,13 +232,27 @@
       color: #090a0e;
       background: var(--gold);
       border: none;
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.15s ease;
     }
     .preview-btn:hover { opacity: 0.9; }
+    .btn-3d {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-3d:hover { border-color: var(--gold); background: rgba(217,184,122,0.12); text-decoration: none; }
 
     .pillars {
       border-top: 1px solid var(--border);
@@ -354,6 +369,7 @@
       </div>
       <nav class="nav-links">
         <a href="#collection">Collection</a>
+        <a href="3d.html" style="color:var(--gold);font-weight:600">3D Studio</a>
         <a href="#craft">Craft &amp; WFF</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="mailto:info@kodybase.com">Support</a>
@@ -386,7 +402,10 @@
         </div>
         <h2>Botanica Gold</h2>
         <p>Analog jewelry watch face with 4 selectable motifs (Laurel, Blossom, Celestial Arc, Minimal), 6 palettes, and 2 complications.</p>
-        <button class="preview-btn" type="button" data-open-preview="botanica">Try on Watch</button>
+        <div class="card-actions">
+          <a class="preview-btn" href="3d.html?face=botanica" style="text-decoration:none">3D Preview</a>
+          <button class="btn-3d" type="button" data-open-preview="botanica">Quick View</button>
+        </div>
       </article>
 
       <article class="card">
@@ -396,7 +415,10 @@
         </div>
         <h2>Editorial Minimal</h2>
         <p>High-fashion serif digital typography paired with a hairline step-goal progress ring and clean customizable complications.</p>
-        <button class="preview-btn" type="button" data-open-preview="editorial">Try on Watch</button>
+        <div class="card-actions">
+          <a class="preview-btn" href="3d.html?face=editorial" style="text-decoration:none">3D Preview</a>
+          <button class="btn-3d" type="button" data-open-preview="editorial">Quick View</button>
+        </div>
       </article>
 
       <article class="card">
@@ -406,7 +428,10 @@
         </div>
         <h2>Satin Classic</h2>
         <p>Timeless Swiss-inspired baton dial with double 12-o'clock index, sculpted leaf hands, and 3 symmetrical frameless complications.</p>
-        <button class="preview-btn" type="button" data-open-preview="satin">Try on Watch</button>
+        <div class="card-actions">
+          <a class="preview-btn" href="3d.html?face=satin" style="text-decoration:none">3D Preview</a>
+          <button class="btn-3d" type="button" data-open-preview="satin">Quick View</button>
+        </div>
       </article>
 
       <article class="card">
@@ -416,7 +441,10 @@
         </div>
         <h2>Lune Phase</h2>
         <p>Poetic celestial dome with sculpted crescent moon, starlight accents, serif digital time, and dual bottom complications.</p>
-        <button class="preview-btn" type="button" data-open-preview="lune">Try on Watch</button>
+        <div class="card-actions">
+          <a class="preview-btn" href="3d.html?face=lune" style="text-decoration:none">3D Preview</a>
+          <button class="btn-3d" type="button" data-open-preview="lune">Quick View</button>
+        </div>
       </article>
     </section>
 

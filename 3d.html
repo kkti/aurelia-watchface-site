@@ -107,10 +107,79 @@
         right: 12px;
         bottom: 12px;
         width: auto;
-        max-height: 44vh;
-        padding: 14px;
+        max-height: 54vh;
+        padding: 16px;
         gap: 10px;
+        transform: translateY(calc(100% + 24px));
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
       }
+      .panel.mobile-open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+    .panel-mobile-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-close-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .mobile-fab-bar {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 9;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    .mobile-fab-btn {
+      border: none;
+      background: var(--gold);
+      color: #090a0e;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mobile-fab-ghost {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    @media (max-width: 820px) {
+      .panel-mobile-head { display: flex; }
+      .mobile-fab-bar { display: inline-flex; }
     }
     .sec-title {
       font-size: 10.5px;
@@ -216,7 +285,11 @@
     <a class="back-link" href="index.html">&larr; Back to Collection</a>
   </div>
 
-  <aside class="panel">
+  <aside class="panel" id="configPanel">
+    <div class="panel-mobile-head">
+      <span class="sec-title" style="margin:0;color:var(--gold)">Customize Watch</span>
+      <button class="panel-close-btn" id="panelCloseBtn" type="button" aria-label="Close">&times;</button>
+    </div>
     <div>
       <div class="sec-title">Smartwatch 3D Model</div>
       <div class="btn-grid" id="modelBtns"></div>
@@ -248,6 +321,12 @@
     </div>
   </aside>
 
+  <div class="mobile-fab-bar" id="mobileFabBar">
+    <button class="mobile-fab-btn" id="openPanelBtn" type="button">Customize</button>
+    <button class="mobile-fab-ghost" id="mobileNextModelBtn" type="button">Next Watch</button>
+    <button class="mobile-fab-ghost" id="mobileNextFaceBtn" type="button">Next Face</button>
+  </div>
+
   <div class="cam-bar">
     <div class="cam-pills" id="camBtns"></div>
     <div class="hint">Drag to rotate 360° &nbsp;·&nbsp; Scroll / pinch to zoom</div>
@@ -261,10 +340,11 @@
 
     // --- State ---
     const MODELS = [
+      { id: "pixel3_champagne", file: "pixel3", name: "Pixel Watch 3 • Champagne", frame: 0xe2c78e, metalness: 0.94, roughness: 0.14, belt: 0x867c72 },
+      { id: "pixel3_rose", file: "pixel3", name: "Pixel Watch 3 • Rose Gold", frame: 0xe3b19c, metalness: 0.94, roughness: 0.15, belt: 0xd9ceba },
       { id: "ultra_titanium", file: "ultra", name: "Ultra CAD • Titanium", frame: 0x8a909a, metalness: 0.92, roughness: 0.26, belt: 0x1a1c22 },
       { id: "ultra_rose", file: "ultra", name: "Ultra CAD • Rose Gold", frame: 0xe2b09b, metalness: 0.92, roughness: 0.22, belt: 0xd9ceba },
       { id: "gw7_rose", file: "gw7", name: "Galaxy Watch 7 • Rose Gold", frame: 0xe3b19c, metalness: 0.92, roughness: 0.22, belt: 0xded3bf },
-      { id: "gw7_champagne", file: "gw7", name: "Galaxy Watch 7 • Champagne", frame: 0xe5ca94, metalness: 0.92, roughness: 0.2, belt: 0x8d8276 },
       { id: "gw7_silver", file: "gw7", name: "Galaxy Watch 7 • Silver", frame: 0xdde2ea, metalness: 0.94, roughness: 0.16, belt: 0x182032 }
     ];
     const FACES = [
@@ -297,7 +377,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const state = {
-      model: MODELS.some(m => m.id === params.get("model")) ? params.get("model") : "ultra_titanium",
+      model: MODELS.some(m => m.id === params.get("model")) ? params.get("model") : "pixel3_champagne",
       face: FACES.some(f => f.id === params.get("face")) ? params.get("face") : "botanica",
       motif: "laurel",
       palette: PALETTES[0],
@@ -311,7 +391,8 @@
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 50);
-    camera.position.set(1.55, 0.85, 3.65);
+    const isMobileInit = window.innerWidth < 700;
+    camera.position.set(isMobileInit ? 1.85 : 1.55, isMobileInit ? 1.0 : 0.85, isMobileInit ? 4.65 : 3.65);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -376,11 +457,11 @@
       metalness: 0.05
     });
 
-    // --- Multi-GLB Watch Loader (Custom Blender Ultra CAD + Real Samsung Galaxy Watch 7) ---
+    // --- Multi-GLB Watch Loader (Pixel Watch 3 CAD + Ultra CAD + Samsung Galaxy Watch 7) ---
     const watchRoot = new THREE.Group();
     scene.add(watchRoot);
 
-    const loadedModels = { ultra: null, gw7: null };
+    const loadedModels = { pixel3: null, ultra: null, gw7: null };
     const gltfLoader = new GLTFLoader();
 
     function applyModelFinish(modelId) {
@@ -397,20 +478,20 @@
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         mats.forEach(mat => {
           const n = (mat.name || "").toLowerCase();
-          if (n === "frame" || n === "ultra_titanium") {
+          if (n === "frame" || n === "ultra_titanium" || n === "pixel_case") {
             mat.color.setHex(cfg.frame);
             mat.metalness = cfg.metalness;
             mat.roughness = cfg.roughness;
             mat.needsUpdate = true;
-          } else if (n.startsWith("belt") || n === "ultra_strap") {
+          } else if (n.startsWith("belt") || n === "ultra_strap" || n === "pixel_strap") {
             mat.color.setHex(cfg.belt);
-            mat.metalness = 0.05;
-            mat.roughness = 0.70;
+            mat.metalness = 0.04;
+            mat.roughness = cfg.file === "pixel3" ? 0.56 : 0.70;
             mat.needsUpdate = true;
-          } else if (n === "glass" || n === "ultra_glass") {
+          } else if (n === "glass" || n === "ultra_glass" || n === "pixel_glass") {
             mat.transparent = true;
             mat.opacity = 0.12;
-            mat.roughness = 0.03;
+            mat.roughness = 0.025;
             mat.metalness = 0.05;
             mat.depthWrite = false;
             mat.needsUpdate = true;
@@ -426,21 +507,37 @@
         return;
       }
 
-      const url = cfg.file === "ultra"
-        ? "./assets/models/aurelia-ultra-blender.glb"
-        : "./assets/models/galaxy-watch-7.glb";
+      const urlMap = {
+        pixel3: "./assets/models/aurelia-pixel-watch-3.glb",
+        ultra: "./assets/models/aurelia-ultra-blender.glb",
+        gw7: "./assets/models/galaxy-watch-7.glb"
+      };
+      const url = urlMap[cfg.file];
 
       gltfLoader.load(
         url,
         (gltf) => {
           const root = gltf.scene;
-          if (cfg.file === "ultra") {
+          if (cfg.file === "pixel3") {
+            root.traverse(obj => {
+              if (obj.name === "LiveScreen" || (obj.isMesh && obj.material && obj.material.name === "Pixel_Screen")) {
+                obj.visible = false;
+              }
+            });
+            const liveScreen = new THREE.Mesh(new THREE.CircleGeometry(0.875, 72), screenMat);
+            liveScreen.position.set(0, 0.20, 0);
+            liveScreen.rotation.x = -Math.PI / 2;
+            root.add(liveScreen);
+
+            root.rotation.x = Math.PI / 2;
+            root.scale.setScalar(0.98);
+            root.position.set(0, 0.06, 0.52);
+          } else if (cfg.file === "ultra") {
             root.traverse(obj => {
               if (obj.name === "LiveScreen" || (obj.isMesh && obj.material && obj.material.name === "Ultra_Screen")) {
                 obj.visible = false;
               }
             });
-            // In Blender, model faces +Z; glTF export maps Blender +Z to Three.js +Y -> rotate +90deg X to face +Z
             const liveScreen = new THREE.Mesh(new THREE.CircleGeometry(0.845, 72), screenMat);
             liveScreen.position.set(0, 0.185, 0);
             liveScreen.rotation.x = -Math.PI / 2;
@@ -793,6 +890,22 @@
     document.getElementById("zoomOutBtn").onclick = () => {
       targetCamPos = camera.position.clone().multiplyScalar(1.25);
       if (targetCamPos.length() > controls.maxDistance) targetCamPos.setLength(controls.maxDistance);
+    };
+
+    // Mobile collapsible drawer controls
+    const configPanel = document.getElementById("configPanel");
+    document.getElementById("openPanelBtn").onclick = () => configPanel.classList.add("mobile-open");
+    document.getElementById("panelCloseBtn").onclick = () => configPanel.classList.remove("mobile-open");
+    document.getElementById("mobileNextModelBtn").onclick = () => {
+      const idx = MODELS.findIndex(m => m.id === state.model);
+      state.model = MODELS[(idx + 1) % MODELS.length].id;
+      buildWatchModel(state.model);
+      renderUI();
+    };
+    document.getElementById("mobileNextFaceBtn").onclick = () => {
+      const idx = FACES.findIndex(f => f.id === state.face);
+      state.face = FACES[(idx + 1) % FACES.length].id;
+      renderUI();
     };
 
     window.addEventListener("resize", () => {

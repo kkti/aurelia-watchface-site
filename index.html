@@ -10,7 +10,8 @@
     :root {
       --bg: #090a0e;
       --surface: #12141b;
-      --border: rgba(217, 184, 122, 0.2);
+      --surface-2: #181b24;
+      --border: rgba(217, 184, 122, 0.22);
       --gold: #d9b87a;
       --gold-soft: #b39762;
       --text: #f0ebe1;
@@ -26,23 +27,18 @@
     }
     a { color: var(--gold); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
     header {
       border-bottom: 1px solid var(--border);
-      padding: 20px 0;
+      padding: 18px 0;
       position: sticky;
       top: 0;
-      background: rgba(9, 10, 14, 0.86);
+      background: rgba(9, 10, 14, 0.88);
       backdrop-filter: blur(12px);
       z-index: 20;
     }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .logo {
       display: inline-flex;
       align-items: center;
@@ -53,51 +49,40 @@
       color: var(--gold);
       text-transform: uppercase;
     }
-    .nav-links {
-      display: flex;
-      gap: 24px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .nav-links { display: flex; gap: 24px; font-size: 13px; }
     .nav-links a { color: var(--muted); }
     .nav-links a:hover { color: var(--gold); text-decoration: none; }
 
-    .hero {
-      text-align: center;
-      padding: 84px 0 56px;
-    }
-    .eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 14px;
-    }
-    .hero h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 400;
-      font-size: clamp(34px, 5vw, 54px);
-      line-height: 1.15;
-      margin-bottom: 18px;
-    }
-    .hero p {
-      max-width: 580px;
-      margin: 0 auto 30px;
-      color: var(--muted);
-      font-size: 16px;
+    .hero { text-align: center; padding: 72px 0 44px; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+    .hero h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(32px, 5vw, 52px); line-height: 1.15; margin-bottom: 16px; }
+    .hero p { max-width: 600px; margin: 0 auto 28px; color: var(--muted); font-size: 15.5px; }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
     .toolbar {
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 6px;
+      padding: 7px 12px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
     }
-    .swatch-btn {
+    .toolbar-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      padding: 0 8px 0 4px;
+    }
+    .pill-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -110,43 +95,211 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .swatch-btn.active {
+    .pill-btn:hover { color: var(--text); }
+    .pill-btn.active {
       border-color: var(--gold);
       color: var(--text);
-      background: rgba(217, 184, 122, 0.12);
+      background: rgba(217, 184, 122, 0.13);
     }
-    .swatch-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.3);
-    }
+    .swatch-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); }
     .aod-btn {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--gold);
       font-size: 12px;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .aod-btn.active {
-      background: var(--gold);
-      color: #090a0e;
-      font-weight: 600;
+    .aod-btn.active { background: var(--gold); color: #090a0e; font-weight: 600; }
+
+    /* Realistic Watch Hardware Shell */
+    .watch-shell {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 14px;
+      user-select: none;
+    }
+    .watch-strap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44%;
+      height: 46px;
+      z-index: 1;
+      transition: all 0.25s ease;
+    }
+    .watch-strap.top {
+      top: 0;
+      border-radius: 10px 10px 2px 2px;
+      box-shadow: inset 0 8px 14px rgba(0,0,0,0.45);
+    }
+    .watch-strap.bottom {
+      bottom: 0;
+      border-radius: 2px 2px 10px 10px;
+      box-shadow: inset 0 -8px 14px rgba(0,0,0,0.45);
+    }
+    .watch-lugs {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 58%;
+      height: calc(100% - 34px);
+      border-radius: 16px;
+      z-index: 2;
+      transition: all 0.25s ease;
+    }
+    .watch-case {
+      position: relative;
+      z-index: 3;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      padding: 9px;
+      transition: all 0.25s ease;
+    }
+    .watch-crown {
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 28px;
+      border-radius: 3px;
+      z-index: 2;
+      transition: all 0.25s ease;
+    }
+    .watch-pusher {
+      position: absolute;
+      right: -7px;
+      width: 7px;
+      height: 18px;
+      border-radius: 2px;
+      z-index: 2;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+    .watch-pusher.p1 { top: 24%; transform: rotate(22deg); }
+    .watch-pusher.p2 { bottom: 24%; transform: rotate(-22deg); }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9);
+    }
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 44%, rgba(255,255,255,0.03) 100%);
+    }
+    .screen svg { width: 100%; height: 100%; display: block; }
+
+    /* Hardware Model 1: Galaxy Classic (Rose Gold + Cream Leather) */
+    [data-watch-model="classic"] .watch-strap {
+      background: linear-gradient(90deg, #cbbba3 0%, #e5dac7 50%, #c6b59d 100%);
+      border-left: 1px solid rgba(255,255,255,0.22);
+      border-right: 1px solid rgba(0,0,0,0.25);
+    }
+    [data-watch-model="classic"] .watch-lugs {
+      background: linear-gradient(145deg, #ecc0ad, #9f6d59, #d59f8a);
+    }
+    [data-watch-model="classic"] .watch-case {
+      border-radius: 50%;
+      padding: 10px;
+      background: linear-gradient(145deg, #f1c6b3 0%, #a5715c 45%, #6a4435 76%, #dfb09c 100%);
+      box-shadow: 0 22px 42px rgba(0,0,0,0.62), inset 0 2px 4px rgba(255,235,225,0.55);
+    }
+    [data-watch-model="classic"] .watch-crown,
+    [data-watch-model="classic"] .watch-pusher {
+      background: linear-gradient(180deg, #f0c5b2, #8c5c49, #d8a48f);
+      opacity: 1;
+    }
+
+    /* Hardware Model 2: Pixel Watch (Champagne Pebble + Taupe Band) */
+    [data-watch-model="pixel"] .watch-strap {
+      background: linear-gradient(90deg, #7e7368 0%, #9b8f82 50%, #766b60 100%);
+      width: 40%;
+    }
+    [data-watch-model="pixel"] .watch-lugs { opacity: 0; }
+    [data-watch-model="pixel"] .watch-case {
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(145deg, #ead19f 0%, #9a7d4a 52%, #594624 85%, #d6b67d 100%);
+      box-shadow: 0 22px 42px rgba(0,0,0,0.68), inset 0 2px 8px rgba(255,248,230,0.45);
+    }
+    [data-watch-model="pixel"] .watch-crown {
+      background: linear-gradient(180deg, #ebd2a2, #8a6d3c, #d4b47a);
+      height: 24px;
+      border-radius: 5px;
+    }
+
+    /* Hardware Model 3: Galaxy Ultra (Brushed Titanium Squircle + Obsidian Band) */
+    [data-watch-model="ultra"] .watch-strap {
+      background: repeating-linear-gradient(180deg, #1b1d22 0px, #1b1d22 5px, #121418 5px, #121418 9px);
+      width: 48%;
+    }
+    [data-watch-model="ultra"] .watch-lugs {
+      width: 68%;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #646a75, #2b2f37, #4f545e);
+    }
+    [data-watch-model="ultra"] .watch-case {
+      border-radius: 36%;
+      padding: 13px;
+      background: linear-gradient(145deg, #7a808c 0%, #393e47 46%, #1f2228 80%, #5b606b 100%);
+      box-shadow: 0 24px 46px rgba(0,0,0,0.72), inset 0 2px 4px rgba(255,255,255,0.28);
+    }
+    [data-watch-model="ultra"] .watch-crown {
+      background: linear-gradient(180deg, #e59a56, #a45b23, #d98740);
+      height: 30px;
+      right: -11px;
+    }
+    [data-watch-model="ultra"] .watch-pusher {
+      background: linear-gradient(180deg, #6e7480, #2b2f37);
+      opacity: 1;
+    }
+
+    /* Hardware Model 4: Minimalist Silver Steel + Black Leather */
+    [data-watch-model="silver"] .watch-strap {
+      background: linear-gradient(90deg, #18191e 0%, #2a2c34 50%, #15161b 100%);
+    }
+    [data-watch-model="silver"] .watch-lugs {
+      background: linear-gradient(145deg, #e8ecf2, #8d94a0, #cfd5de);
+    }
+    [data-watch-model="silver"] .watch-case {
+      border-radius: 50%;
+      padding: 8px;
+      background: linear-gradient(145deg, #f2f5fa 0%, #99a0ad 48%, #5b616c 80%, #d9dfe8 100%);
+      box-shadow: 0 22px 42px rgba(0,0,0,0.64), inset 0 2px 4px rgba(255,255,255,0.65);
+    }
+    [data-watch-model="silver"] .watch-crown {
+      background: linear-gradient(180deg, #eff2f7, #7a818d, #d3d9e2);
+      height: 24px;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
-      gap: 24px;
-      padding: 20px 0 72px;
+      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      gap: 22px;
+      padding: 24px 0 70px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 20px 22px;
+      border-radius: 22px;
+      padding: 20px 18px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -154,67 +307,40 @@
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(217, 184, 122, 0.48);
+      transform: translateY(-4px);
+      border-color: rgba(217, 184, 122, 0.55);
     }
-    .bezel {
-      width: 196px;
-      height: 196px;
-      border-radius: 50%;
-      padding: 8px;
-      margin-bottom: 18px;
-      background: linear-gradient(145deg, #e7c995 0%, #9b7a46 42%, #5c4625 74%, #d3b277 100%);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
-    }
-    .screen {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      overflow: hidden;
-      background: #000;
-    }
-    .screen svg { width: 100%; height: 100%; display: block; }
-    .card h2 {
-      font-family: Georgia, serif;
-      font-weight: 400;
-      font-size: 20px;
-      margin-bottom: 6px;
-    }
-    .card p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
-      flex: 1;
-    }
-    .tag {
-      font-size: 11px;
-      letter-spacing: 0.1em;
+    .card h2 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; margin: 6px 0 6px; }
+    .card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; flex: 1; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .preview-btn {
+      font-size: 12px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
+      color: #090a0e;
+      background: var(--gold);
+      border: none;
+      padding: 8px 16px;
       border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
     }
+    .preview-btn:hover { opacity: 0.9; }
 
     .pillars {
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      padding: 52px 0;
+      padding: 50px 0;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 28px;
     }
-    .pillar h3 {
-      font-family: Georgia, serif;
-      font-weight: 400;
-      color: var(--gold);
-      font-size: 18px;
-      margin-bottom: 6px;
-    }
+    .pillar h3 { font-family: Georgia, serif; font-weight: 400; color: var(--gold); font-size: 18px; margin-bottom: 6px; }
     .pillar p { font-size: 13.5px; color: var(--muted); }
 
     footer {
-      padding: 44px 0 56px;
+      padding: 42px 0 54px;
       font-size: 13px;
       color: var(--muted);
       display: flex;
@@ -222,9 +348,71 @@
       justify-content: space-between;
       gap: 16px;
     }
+
+    /* Full Interactive Watch Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.84);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      max-width: 820px;
+      width: 100%;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      gap: 32px;
+      align-items: center;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    @media (max-width: 720px) {
+      .modal { grid-template-columns: 1fr; padding: 22px; gap: 20px; }
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 330px;
+    }
+    .modal-stage .watch-case { width: 260px; height: 260px; }
+    .modal-stage.real-scale .watch-case { width: 160px; height: 160px; }
+    .modal-stage.real-scale .watch-shell { padding: 22px 10px; }
+    .modal-panel h3 { font-family: Georgia, serif; font-weight: 400; font-size: 28px; margin-bottom: 6px; }
+    .modal-panel .desc { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin: 14px 0 8px; }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-grid .pill-btn { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); }
+    .opt-grid .pill-btn.active { border-color: var(--gold); background: rgba(217,184,122,0.14); }
   </style>
 </head>
-<body>
+<body data-watch-model="classic">
   <header>
     <div class="container nav">
       <div class="logo">
@@ -249,128 +437,100 @@
     <section class="hero">
       <div class="eyebrow">Wear OS Watch Face Studio</div>
       <h1>Quiet Luxury for Your Wrist</h1>
-      <p>Timeless horological watch faces crafted natively in Google's Watch Face Format for Samsung Galaxy Watch, Google Pixel Watch, and Wear OS 4, 5 &amp; 6.</p>
+      <p>Try every watch face live on your smartwatch model. Crafted natively in Google's Watch Face Format for Galaxy Watch, Pixel Watch, and Wear OS 4, 5 &amp; 6.</p>
 
-      <div class="toolbar" id="toolbar">
-        <button class="aod-btn" id="aodBtn" type="button">Preview AOD</button>
+      <div class="controls-stack">
+        <!-- Watch Hardware Selector -->
+        <div class="toolbar" id="modelToolbar">
+          <span class="toolbar-label">Watch</span>
+        </div>
+        <!-- Color Palette & AOD Selector -->
+        <div class="toolbar" id="paletteToolbar">
+          <span class="toolbar-label">Palette</span>
+          <button class="aod-btn" id="aodBtn" type="button">AOD Mode</button>
+        </div>
       </div>
     </section>
 
     <section id="collection" class="grid">
       <!-- 1. Botanica Gold -->
       <article class="card">
-        <div class="bezel"><div class="screen">
-          <svg viewBox="0 0 450 450" id="svg-botanica">
-            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#0A0E17" />
-            <g class="accent-stroke aod-dim-strong" fill="none" stroke="#D9B87A" opacity="0.88">
-              <circle cx="225" cy="225" r="207" stroke-width="1" opacity="0.35" />
-              <path d="M78,195 C80,145 108,100 158,76 C172,69 185,66 196,65" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M85,172 C74,160 72,146 80,136 C89,144 92,158 85,172 Z" stroke-width="1.1" />
-              <path d="M108,126 C99,112 100,98 110,90 C118,100 118,114 108,126 Z" stroke-width="1.1" />
-              <path d="M372,195 C370,145 342,100 292,76 C278,69 265,66 254,65" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M365,172 C376,160 378,146 370,136 C361,144 358,158 365,172 Z" stroke-width="1.1" />
-              <path d="M342,126 C351,112 350,98 340,90 C332,100 332,114 342,126 Z" stroke-width="1.1" />
-              <path d="M78,255 C80,305 108,350 158,374" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M372,255 C370,305 342,350 292,374" stroke-width="1.5" stroke-linecap="round" />
-            </g>
-            <g class="accent-fill" fill="#D9B87A" font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
-              <text x="225" y="72" font-size="28">XII</text>
-              <text x="225" y="398" font-size="28">VI</text>
-              <text x="61" y="234" font-size="26">IX</text>
-              <text x="389" y="234" font-size="26">III</text>
-            </g>
-            <text class="accent-fill" x="225" y="130" fill="#D9B87A" font-family="Georgia, serif" font-size="14" letter-spacing="3.5" text-anchor="middle" opacity="0.85">AURELIA</text>
-            <g transform="translate(300,207)">
-              <rect class="accent-stroke" x="2" y="2" width="44" height="32" rx="4" fill="rgba(5,7,12,0.85)" stroke="#D9B87A" stroke-width="1.5" />
-              <text class="accent-fill live-day" x="24" y="25" fill="#D9B87A" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="middle">11</text>
-            </g>
-            <text class="accent-fill" x="225" y="325" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">88%</text>
-            <g class="hand-hour" transform="rotate(305 225 225)"><path class="accent-fill" d="M225,105 L230,213 L225,237 L220,213 Z" fill="#D9B87A" /></g>
-            <g class="hand-minute" transform="rotate(60 225 225)"><path class="accent-fill" d="M225,57 L229,215 L225,239 L221,215 Z" fill="#D9B87A" /></g>
-            <g class="hand-second aod-hide" transform="rotate(216 225 225)"><rect class="accent-fill" x="224.2" y="51" width="1.6" height="194" fill="#D9B87A" opacity="0.8" /></g>
-            <circle class="accent-fill" cx="225" cy="225" r="7" fill="#D9B87A" />
-            <circle cx="225" cy="225" r="3" fill="#090a0e" />
-          </svg>
-        </div></div>
+        <div class="watch-shell">
+          <div class="watch-strap top"></div>
+          <div class="watch-strap bottom"></div>
+          <div class="watch-lugs"></div>
+          <div class="watch-case">
+            <div class="watch-crown"></div>
+            <div class="watch-pusher p1"></div>
+            <div class="watch-pusher p2"></div>
+            <div class="screen" data-face="botanica"></div>
+          </div>
+        </div>
         <h2>Botanica Gold</h2>
-        <p>Analog jewelry watch face with 4 selectable motifs (Laurel, Blossom, Celestial Arc, Minimal), 6 luxury palettes, and 2 complications.</p>
-        <span class="tag">Google Play • Coming Soon</span>
+        <p>Analog jewelry watch face with 4 selectable motifs (Laurel, Blossom, Celestial Arc, Minimal), 6 palettes, and 2 complications.</p>
+        <div class="card-actions">
+          <button class="preview-btn" type="button" data-open-preview="botanica">Try on Watch</button>
+        </div>
       </article>
 
       <!-- 2. Editorial Minimal -->
       <article class="card">
-        <div class="bezel"><div class="screen">
-          <svg viewBox="0 0 450 450" id="svg-editorial">
-            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#0A0E17" />
-            <circle class="accent-stroke aod-hide" cx="225" cy="225" r="204" fill="none" stroke="#D9B87A" stroke-width="2" opacity="0.22" />
-            <circle class="accent-stroke aod-hide" cx="225" cy="225" r="204" fill="none" stroke="#D9B87A" stroke-width="3.5" stroke-dasharray="920 1282" stroke-linecap="round" transform="rotate(-90 225 225)" />
-            <text class="accent-fill" x="225" y="82" fill="#D9B87A" font-family="Georgia, serif" font-size="13" letter-spacing="3.5" text-anchor="middle" opacity="0.75">AURELIA</text>
-            <text class="accent-fill" x="225" y="132" fill="#D9B87A" font-family="sans-serif" font-size="21" text-anchor="middle">18°</text>
-            <text class="accent-fill live-time" x="225" y="256" fill="#D9B87A" font-family="Georgia, serif" font-size="102" text-anchor="middle">10:50</text>
-            <text class="accent-fill live-date-full" x="225" y="314" fill="#D9B87A" font-family="sans-serif" font-size="20" letter-spacing="2" text-anchor="middle">FRI 11 DEC</text>
-            <text class="accent-fill aod-hide" x="225" y="360" fill="#D9B87A" font-family="sans-serif" font-size="19" opacity="0.75" text-anchor="middle">6,840</text>
-          </svg>
-        </div></div>
+        <div class="watch-shell">
+          <div class="watch-strap top"></div>
+          <div class="watch-strap bottom"></div>
+          <div class="watch-lugs"></div>
+          <div class="watch-case">
+            <div class="watch-crown"></div>
+            <div class="watch-pusher p1"></div>
+            <div class="watch-pusher p2"></div>
+            <div class="screen" data-face="editorial"></div>
+          </div>
+        </div>
         <h2>Editorial Minimal</h2>
         <p>High-fashion serif digital typography paired with a hairline step-goal progress ring and clean customizable complications.</p>
-        <span class="tag">Google Play • Coming Soon</span>
+        <div class="card-actions">
+          <button class="preview-btn" type="button" data-open-preview="editorial">Try on Watch</button>
+        </div>
       </article>
 
       <!-- 3. Satin Classic -->
       <article class="card">
-        <div class="bezel"><div class="screen">
-          <svg viewBox="0 0 450 450" id="svg-satin">
-            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#071612" />
-            <g class="accent-fill" fill="#D9B87A">
-              <rect x="219.5" y="28" width="3" height="36" /><rect x="227.5" y="28" width="3" height="36" />
-              <rect x="223" y="386" width="4" height="36" />
-              <rect x="386" y="223" width="36" height="4" />
-              <rect x="28" y="223" width="36" height="4" />
-              <path d="M322,55 L325.2,56.8 L307.2,88 L304,86.2 Z" />
-              <path d="M393.2,124.8 L395,128 L363.8,146 L362,142.8 Z" />
-              <path d="M395,322 L393.2,325.2 L362,307.2 L363.8,304 Z" />
-              <path d="M325.2,393.2 L322,395 L304,363.8 L307.2,362 Z" />
-              <path d="M128,395 L124.8,393.2 L142.8,362 L146,363.8 Z" />
-              <path d="M56.8,325.2 L55,322 L86.2,304 L88,307.2 Z" />
-              <path d="M55,128 L56.8,124.8 L88,142.8 L86.2,146 Z" />
-              <path d="M124.8,56.8 L128,55 L146,86.2 L142.8,88 Z" />
-            </g>
-            <text class="accent-fill" x="225" y="128" fill="#D9B87A" font-family="Georgia, serif" font-size="17" letter-spacing="3.5" text-anchor="middle">AURELIA</text>
-            <text class="accent-fill aod-hide" x="126" y="232" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">88%</text>
-            <text class="accent-fill live-day-short" x="324" y="232" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">FRI 11</text>
-            <text class="accent-fill" x="225" y="324" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">6,420</text>
-            <g class="hand-hour" transform="rotate(305 225 225)"><path class="accent-fill" d="M225,101 Q231,167 228,219 L225,237 L222,219 Q219,167 225,101 Z" fill="#D9B87A" /></g>
-            <g class="hand-minute" transform="rotate(60 225 225)"><path class="accent-fill" d="M225,55 Q229.5,145 227.5,217 L225,239 L222.5,217 Q220.5,145 225,55 Z" fill="#D9B87A" /></g>
-            <g class="hand-second aod-hide" transform="rotate(216 225 225)"><rect class="accent-fill" x="224.3" y="51" width="1.4" height="194" fill="#D9B87A" opacity="0.8" /></g>
-            <circle class="accent-fill" cx="225" cy="225" r="7" fill="#D9B87A" />
-            <circle cx="225" cy="225" r="3" fill="#071612" />
-          </svg>
-        </div></div>
+        <div class="watch-shell">
+          <div class="watch-strap top"></div>
+          <div class="watch-strap bottom"></div>
+          <div class="watch-lugs"></div>
+          <div class="watch-case">
+            <div class="watch-crown"></div>
+            <div class="watch-pusher p1"></div>
+            <div class="watch-pusher p2"></div>
+            <div class="screen" data-face="satin"></div>
+          </div>
+        </div>
         <h2>Satin Classic</h2>
         <p>Timeless Swiss-inspired baton dial with double 12-o'clock index, sculpted leaf hands, and 3 symmetrical frameless complications.</p>
-        <span class="tag">Google Play • Coming Soon</span>
+        <div class="card-actions">
+          <button class="preview-btn" type="button" data-open-preview="satin">Try on Watch</button>
+        </div>
       </article>
 
       <!-- 4. Lune Phase -->
       <article class="card">
-        <div class="bezel"><div class="screen">
-          <svg viewBox="0 0 450 450" id="svg-lune">
-            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#070C1A" />
-            <circle class="accent-stroke" cx="225" cy="225" r="207" fill="none" stroke="#D9B87A" stroke-width="0.9" opacity="0.35" />
-            <path class="accent-stroke aod-dim-strong" d="M78,196 A150,150 0 0,1 372,196" fill="none" stroke="#D9B87A" stroke-width="1" opacity="0.35" />
-            <path class="accent-fill aod-dim-strong" d="M236,88 A40,40 0 1,0 260,154 A31,31 0 1,1 236,88 Z" fill="#D9B87A" />
-            <path class="accent-fill aod-dim-strong" d="M148,118 Q149.2,125.8 157,127 Q149.2,128.2 148,136 Q146.8,128.2 139,127 Q146.8,125.8 148,118 Z" fill="#D9B87A" opacity="0.85" />
-            <path class="accent-fill aod-dim-strong" d="M302,118 Q303.2,125.8 311,127 Q303.2,128.2 302,136 Q300.8,128.2 293,127 Q300.8,125.8 302,118 Z" fill="#D9B87A" opacity="0.85" />
-            <line class="accent-stroke" x1="110" y1="196" x2="340" y2="196" stroke="#D9B87A" stroke-width="0.7" opacity="0.28" />
-            <text class="accent-fill live-time" x="225" y="282" fill="#D9B87A" font-family="Georgia, serif" font-size="82" text-anchor="middle">10:50</text>
-            <text class="accent-fill live-date-full" x="225" y="328" fill="#D9B87A" font-family="sans-serif" font-size="19" letter-spacing="1.8" text-anchor="middle">FRI 11 DEC</text>
-            <text class="accent-fill aod-hide" x="155" y="368" fill="#D9B87A" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">88%</text>
-            <text class="accent-fill aod-hide" x="295" y="368" fill="#D9B87A" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">6,420</text>
-          </svg>
-        </div></div>
+        <div class="watch-shell">
+          <div class="watch-strap top"></div>
+          <div class="watch-strap bottom"></div>
+          <div class="watch-lugs"></div>
+          <div class="watch-case">
+            <div class="watch-crown"></div>
+            <div class="watch-pusher p1"></div>
+            <div class="watch-pusher p2"></div>
+            <div class="screen" data-face="lune"></div>
+          </div>
+        </div>
         <h2>Lune Phase</h2>
         <p>Poetic celestial dome with sculpted crescent moon, starlight accents, serif digital time, and dual bottom complications.</p>
-        <span class="tag">Google Play • Coming Soon</span>
+        <div class="card-actions">
+          <button class="preview-btn" type="button" data-open-preview="lune">Try on Watch</button>
+        </div>
       </article>
     </section>
 
@@ -399,45 +559,294 @@
     </div>
   </footer>
 
+  <!-- Interactive Watch Preview Modal -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close preview">&times;</button>
+      <div class="modal-stage" id="modalStage">
+        <div class="watch-shell">
+          <div class="watch-strap top"></div>
+          <div class="watch-strap bottom"></div>
+          <div class="watch-lugs"></div>
+          <div class="watch-case">
+            <div class="watch-crown"></div>
+            <div class="watch-pusher p1"></div>
+            <div class="watch-pusher p2"></div>
+            <div class="screen" id="modalScreen"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-panel">
+        <div class="eyebrow" style="margin-bottom:4px">Interactive Preview</div>
+        <h3 id="modalTitle">Botanica Gold</h3>
+        <p class="desc" id="modalDesc"></p>
+
+        <div class="group-title">Smartwatch Model</div>
+        <div class="opt-grid" id="modalModels"></div>
+
+        <div class="group-title">Color Palette</div>
+        <div class="opt-grid" id="modalPalettes"></div>
+
+        <div id="modalMotifWrap" style="display:none">
+          <div class="group-title">Botanical Motif</div>
+          <div class="opt-grid" id="modalMotifs"></div>
+        </div>
+
+        <div class="group-title">Display Options</div>
+        <div class="opt-grid">
+          <button class="aod-btn" id="modalAodBtn" type="button">Always-On Display (AOD)</button>
+          <button class="aod-btn" id="modalScaleBtn" type="button">True 42mm Wrist Size</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const WATCH_MODELS = [
+      { id: "classic", name: "Galaxy Classic • Rose Gold" },
+      { id: "pixel", name: "Pixel Watch • Champagne" },
+      { id: "ultra", name: "Galaxy Ultra • Titanium" },
+      { id: "silver", name: "Dress Steel • Silver" }
+    ];
+
     const PALETTES = [
       { name: "Champagne", c0: "#D9B87A", c1: "#0A0E17" },
       { name: "Rose Noir", c0: "#E4B4A2", c1: "#060608" },
       { name: "Emerald", c0: "#E2C285", c1: "#071612" },
       { name: "Pearl", c0: "#E6E9EF", c1: "#0B0F17" },
-      { name: "Burgundy", c0: "#E5C287", c1: "#1A080D" }
+      { name: "Burgundy", c0: "#E5C287", c1: "#1A080D" },
+      { name: "Sage Ivory", c0: "#EDE8DC", c1: "#0E1612" }
     ];
-    let current = PALETTES[0];
-    let isAod = false;
-    const toolbar = document.getElementById("toolbar");
-    const aodBtn = document.getElementById("aodBtn");
 
-    PALETTES.forEach((p, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "swatch-btn" + (idx === 0 ? " active" : "");
-      btn.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${p.c0} 50%,${p.c1} 50%)"></span>${p.name}`;
-      btn.onclick = () => {
-        current = p;
-        document.querySelectorAll(".swatch-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        applyPalette();
-      };
-      toolbar.insertBefore(btn, aodBtn);
-    });
+    const BOTANICAL_MOTIFS = [
+      { id: "laurel", name: "Laurel Wreath" },
+      { id: "blossom", name: "Blossom Vine" },
+      { id: "celestial", name: "Celestial Arc" },
+      { id: "none", name: "Minimal" }
+    ];
 
-    aodBtn.onclick = () => {
-      isAod = !isAod;
-      aodBtn.classList.toggle("active", isAod);
-      applyPalette();
+    const FACES = {
+      botanica: {
+        title: "Botanica Gold",
+        desc: "Analog jewelry watch face with 4 selectable motifs, 6 color palettes, high-contrast date window, and customizable complications."
+      },
+      editorial: {
+        title: "Editorial Minimal",
+        desc: "High-fashion Vogue-style serif digital time paired with a hairline step-goal progress ring and clean customizable complications."
+      },
+      satin: {
+        title: "Satin Classic",
+        desc: "Timeless Swiss-inspired baton dial with double 12-o'clock index, sculpted leaf hands, and 3 symmetrical frameless complications."
+      },
+      lune: {
+        title: "Lune Phase",
+        desc: "Poetic celestial dome with sculpted crescent moon, starlight accents, serif digital time, and dual bottom complications."
+      }
     };
 
-    function applyPalette() {
-      document.querySelectorAll(".dial-bg").forEach(el => el.setAttribute("fill", isAod ? "#000000" : current.c1));
-      document.querySelectorAll(".accent-fill").forEach(el => el.setAttribute("fill", current.c0));
-      document.querySelectorAll(".accent-stroke").forEach(el => el.setAttribute("stroke", current.c0));
+    let currentModel = "classic";
+    let currentPalette = PALETTES[0];
+    let currentMotif = "laurel";
+    let isAod = false;
+    let isRealScale = false;
+    let openFaceId = null;
+
+    function faceSvg(id) {
+      if (id === "botanica") {
+        return `<svg viewBox="0 0 450 450">
+          <circle class="dial-bg" cx="225" cy="225" r="225" fill="#0A0E17" />
+          <g class="motif-laurel accent-stroke aod-dim-strong" fill="none" stroke="#D9B87A" opacity="0.88">
+            <circle cx="225" cy="225" r="207" stroke-width="1" opacity="0.35" />
+            <path d="M78,195 C80,145 108,100 158,76 C172,69 185,66 196,65" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M85,172 C74,160 72,146 80,136 C89,144 92,158 85,172 Z" stroke-width="1.1" />
+            <path d="M108,126 C99,112 100,98 110,90 C118,100 118,114 108,126 Z" stroke-width="1.1" />
+            <path d="M372,195 C370,145 342,100 292,76 C278,69 265,66 254,65" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M365,172 C376,160 378,146 370,136 C361,144 358,158 365,172 Z" stroke-width="1.1" />
+            <path d="M342,126 C351,112 350,98 340,90 C332,100 332,114 342,126 Z" stroke-width="1.1" />
+            <path d="M78,255 C80,305 108,350 158,374" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M372,255 C370,305 342,350 292,374" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+          <g class="motif-blossom accent-stroke aod-dim-strong" fill="none" stroke="#D9B87A" style="display:none">
+            <circle cx="225" cy="225" r="207" stroke-width="1" opacity="0.35" />
+            <path d="M74,188 C82,135 114,96 168,72" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M114,124 C109,115 113,108 119,112 C121,117 118,121 114,124 Z" stroke-width="1.1" />
+            <path d="M114,124 C122,117 129,120 126,127 C122,129 117,127 114,124 Z" stroke-width="1.1" />
+            <path d="M114,124 C120,132 117,139 111,136 C109,132 111,127 114,124 Z" stroke-width="1.1" />
+            <path d="M114,124 C105,130 98,127 101,120 C105,118 110,121 114,124 Z" stroke-width="1.1" />
+            <path d="M376,188 C368,135 336,96 282,72" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M336,124 C341,115 337,108 331,112 C329,117 332,121 336,124 Z" stroke-width="1.1" />
+            <path d="M336,124 C328,117 321,120 324,127 C328,129 333,127 336,124 Z" stroke-width="1.1" />
+            <path d="M336,124 C330,132 333,139 339,136 C341,132 339,127 336,124 Z" stroke-width="1.1" />
+            <path d="M336,124 C345,130 352,127 349,120 C345,118 340,121 336,124 Z" stroke-width="1.1" />
+            <path d="M74,262 C82,315 114,354 168,378" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M376,262 C368,315 336,354 282,378" stroke-width="1.4" stroke-linecap="round" />
+          </g>
+          <g class="motif-celestial accent-stroke aod-dim-strong" fill="none" stroke="#D9B87A" style="display:none">
+            <circle cx="225" cy="225" r="207" stroke-width="1" opacity="0.35" />
+            <path d="M82,190 A151,151 0 0,1 190,82" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M260,82 A151,151 0 0,1 368,190" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M190,368 A151,151 0 0,1 82,260" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M368,260 A151,151 0 0,1 260,368" stroke-width="1.4" stroke-linecap="round" />
+            <path class="accent-fill" d="M118,107 Q119.5,116.5 129,118 Q119.5,119.5 118,129 Q116.5,119.5 107,118 Q116.5,116.5 118,107 Z" fill="#D9B87A" stroke="none" />
+            <path class="accent-fill" d="M332,107 Q333.5,116.5 343,118 Q333.5,119.5 332,129 Q330.5,119.5 321,118 Q330.5,116.5 332,107 Z" fill="#D9B87A" stroke="none" />
+            <path class="accent-fill" d="M118,321 Q119.5,330.5 129,332 Q119.5,333.5 118,343 Q116.5,333.5 107,332 Q116.5,330.5 118,321 Z" fill="#D9B87A" stroke="none" />
+            <path class="accent-fill" d="M332,321 Q333.5,330.5 343,332 Q333.5,333.5 332,343 Q330.5,333.5 321,332 Q330.5,330.5 332,321 Z" fill="#D9B87A" stroke="none" />
+          </g>
+          <g class="accent-fill" fill="#D9B87A" font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+            <text x="225" y="72" font-size="28">XII</text><text x="225" y="398" font-size="28">VI</text><text x="61" y="234" font-size="26">IX</text><text x="389" y="234" font-size="26">III</text>
+          </g>
+          <text class="accent-fill" x="225" y="130" fill="#D9B87A" font-family="Georgia, serif" font-size="14" letter-spacing="3.5" text-anchor="middle" opacity="0.85">AURELIA</text>
+          <g transform="translate(300,207)">
+            <rect class="accent-stroke" x="2" y="2" width="44" height="32" rx="4" fill="rgba(5,7,12,0.85)" stroke="#D9B87A" stroke-width="1.5" />
+            <text class="accent-fill live-day" x="24" y="25" fill="#D9B87A" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="middle">11</text>
+          </g>
+          <text class="accent-fill" x="225" y="325" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">88%</text>
+          <g class="hand-hour"><path class="accent-fill" d="M225,105 L230,213 L225,237 L220,213 Z" fill="#D9B87A" /></g>
+          <g class="hand-minute"><path class="accent-fill" d="M225,57 L229,215 L225,239 L221,215 Z" fill="#D9B87A" /></g>
+          <g class="hand-second aod-hide"><rect class="accent-fill" x="224.2" y="51" width="1.6" height="194" fill="#D9B87A" opacity="0.8" /></g>
+          <circle class="accent-fill" cx="225" cy="225" r="7" fill="#D9B87A" /><circle cx="225" cy="225" r="3" fill="#090a0e" />
+        </svg>`;
+      }
+      if (id === "editorial") {
+        return `<svg viewBox="0 0 450 450">
+          <circle class="dial-bg" cx="225" cy="225" r="225" fill="#0A0E17" />
+          <circle class="accent-stroke aod-hide" cx="225" cy="225" r="204" fill="none" stroke="#D9B87A" stroke-width="2" opacity="0.22" />
+          <circle class="accent-stroke aod-hide" cx="225" cy="225" r="204" fill="none" stroke="#D9B87A" stroke-width="3.5" stroke-dasharray="920 1282" stroke-linecap="round" transform="rotate(-90 225 225)" />
+          <text class="accent-fill" x="225" y="82" fill="#D9B87A" font-family="Georgia, serif" font-size="13" letter-spacing="3.5" text-anchor="middle" opacity="0.75">AURELIA</text>
+          <text class="accent-fill" x="225" y="132" fill="#D9B87A" font-family="sans-serif" font-size="21" text-anchor="middle">18°</text>
+          <text class="accent-fill live-time" x="225" y="256" fill="#D9B87A" font-family="Georgia, serif" font-size="102" text-anchor="middle">10:50</text>
+          <text class="accent-fill live-date-full" x="225" y="314" fill="#D9B87A" font-family="sans-serif" font-size="20" letter-spacing="2" text-anchor="middle">FRI 11 DEC</text>
+          <text class="accent-fill aod-hide" x="225" y="360" fill="#D9B87A" font-family="sans-serif" font-size="19" opacity="0.75" text-anchor="middle">6,840</text>
+        </svg>`;
+      }
+      if (id === "satin") {
+        return `<svg viewBox="0 0 450 450">
+          <circle class="dial-bg" cx="225" cy="225" r="225" fill="#071612" />
+          <g class="accent-fill" fill="#D9B87A">
+            <rect x="219.5" y="28" width="3" height="36" /><rect x="227.5" y="28" width="3" height="36" />
+            <rect x="223" y="386" width="4" height="36" /><rect x="386" y="223" width="36" height="4" /><rect x="28" y="223" width="36" height="4" />
+            <path d="M322,55 L325.2,56.8 L307.2,88 L304,86.2 Z" /><path d="M393.2,124.8 L395,128 L363.8,146 L362,142.8 Z" />
+            <path d="M395,322 L393.2,325.2 L362,307.2 L363.8,304 Z" /><path d="M325.2,393.2 L322,395 L304,363.8 L307.2,362 Z" />
+            <path d="M128,395 L124.8,393.2 L142.8,362 L146,363.8 Z" /><path d="M56.8,325.2 L55,322 L86.2,304 L88,307.2 Z" />
+            <path d="M55,128 L56.8,124.8 L88,142.8 L86.2,146 Z" /><path d="M124.8,56.8 L128,55 L146,86.2 L142.8,88 Z" />
+          </g>
+          <text class="accent-fill" x="225" y="128" fill="#D9B87A" font-family="Georgia, serif" font-size="17" letter-spacing="3.5" text-anchor="middle">AURELIA</text>
+          <text class="accent-fill aod-hide" x="126" y="232" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">88%</text>
+          <text class="accent-fill live-day-short" x="324" y="232" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">FRI 11</text>
+          <text class="accent-fill" x="225" y="324" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">6,420</text>
+          <g class="hand-hour"><path class="accent-fill" d="M225,101 Q231,167 228,219 L225,237 L222,219 Q219,167 225,101 Z" fill="#D9B87A" /></g>
+          <g class="hand-minute"><path class="accent-fill" d="M225,55 Q229.5,145 227.5,217 L225,239 L222.5,217 Q220.5,145 225,55 Z" fill="#D9B87A" /></g>
+          <g class="hand-second aod-hide"><rect class="accent-fill" x="224.3" y="51" width="1.4" height="194" fill="#D9B87A" opacity="0.8" /></g>
+          <circle class="accent-fill" cx="225" cy="225" r="7" fill="#D9B87A" /><circle cx="225" cy="225" r="3" fill="#071612" />
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 450 450">
+        <circle class="dial-bg" cx="225" cy="225" r="225" fill="#070C1A" />
+        <circle class="accent-stroke" cx="225" cy="225" r="207" fill="none" stroke="#D9B87A" stroke-width="0.9" opacity="0.35" />
+        <path class="accent-stroke aod-dim-strong" d="M78,196 A150,150 0 0,1 372,196" fill="none" stroke="#D9B87A" stroke-width="1" opacity="0.35" />
+        <path class="accent-fill aod-dim-strong" d="M236,88 A40,40 0 1,0 260,154 A31,31 0 1,1 236,88 Z" fill="#D9B87A" />
+        <path class="accent-fill aod-dim-strong" d="M148,118 Q149.2,125.8 157,127 Q149.2,128.2 148,136 Q146.8,128.2 139,127 Q146.8,125.8 148,118 Z" fill="#D9B87A" opacity="0.85" />
+        <path class="accent-fill aod-dim-strong" d="M302,118 Q303.2,125.8 311,127 Q303.2,128.2 302,136 Q300.8,128.2 293,127 Q300.8,125.8 302,118 Z" fill="#D9B87A" opacity="0.85" />
+        <line class="accent-stroke" x1="110" y1="196" x2="340" y2="196" stroke="#D9B87A" stroke-width="0.7" opacity="0.28" />
+        <text class="accent-fill live-time" x="225" y="282" fill="#D9B87A" font-family="Georgia, serif" font-size="82" text-anchor="middle">10:50</text>
+        <text class="accent-fill live-date-full" x="225" y="328" fill="#D9B87A" font-family="sans-serif" font-size="19" letter-spacing="1.8" text-anchor="middle">FRI 11 DEC</text>
+        <text class="accent-fill aod-hide" x="155" y="368" fill="#D9B87A" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">88%</text>
+        <text class="accent-fill aod-hide" x="295" y="368" fill="#D9B87A" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">6,420</text>
+      </svg>`;
+    }
+
+    // Populate card watch faces
+    document.querySelectorAll(".screen[data-face]").forEach(el => {
+      el.innerHTML = faceSvg(el.dataset.face);
+    });
+
+    function buildModelButtons(container) {
+      WATCH_MODELS.forEach(m => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (m.id === currentModel ? " active" : "");
+        btn.dataset.modelId = m.id;
+        btn.textContent = m.name;
+        btn.onclick = () => { currentModel = m.id; syncUI(); };
+        container.appendChild(btn);
+      });
+    }
+
+    function buildPaletteButtons(container, beforeEl) {
+      PALETTES.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (idx === 0 ? " active" : "");
+        btn.dataset.paletteName = p.name;
+        btn.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${p.c0} 50%,${p.c1} 50%)"></span>${p.name}`;
+        btn.onclick = () => { currentPalette = p; syncUI(); };
+        if (beforeEl) container.insertBefore(btn, beforeEl);
+        else container.appendChild(btn);
+      });
+    }
+
+    buildModelButtons(document.getElementById("modelToolbar"));
+    buildModelButtons(document.getElementById("modalModels"));
+    buildPaletteButtons(document.getElementById("paletteToolbar"), document.getElementById("aodBtn"));
+    buildPaletteButtons(document.getElementById("modalPalettes"));
+
+    const modalMotifsEl = document.getElementById("modalMotifs");
+    BOTANICAL_MOTIFS.forEach(m => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-btn" + (m.id === currentMotif ? " active" : "");
+      btn.dataset.motifId = m.id;
+      btn.textContent = m.name;
+      btn.onclick = () => { currentMotif = m.id; syncUI(); };
+      modalMotifsEl.appendChild(btn);
+    });
+
+    const modal = document.getElementById("previewModal");
+    const modalStage = document.getElementById("modalStage");
+    const modalScreen = document.getElementById("modalScreen");
+
+    function openModal(faceId) {
+      openFaceId = faceId;
+      document.getElementById("modalTitle").textContent = FACES[faceId].title;
+      document.getElementById("modalDesc").textContent = FACES[faceId].desc;
+      document.getElementById("modalMotifWrap").style.display = faceId === "botanica" ? "block" : "none";
+      modalScreen.innerHTML = faceSvg(faceId);
+      modal.classList.add("open");
+      syncUI();
+    }
+
+    document.querySelectorAll("[data-open-preview]").forEach(btn => {
+      btn.onclick = () => openModal(btn.dataset.openPreview);
+    });
+    document.getElementById("modalClose").onclick = () => modal.classList.remove("open");
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+    document.getElementById("aodBtn").onclick = () => { isAod = !isAod; syncUI(); };
+    document.getElementById("modalAodBtn").onclick = () => { isAod = !isAod; syncUI(); };
+    document.getElementById("modalScaleBtn").onclick = () => { isRealScale = !isRealScale; syncUI(); };
+
+    function syncUI() {
+      document.body.setAttribute("data-watch-model", currentModel);
+      document.querySelectorAll("[data-model-id]").forEach(b => b.classList.toggle("active", b.dataset.modelId === currentModel));
+      document.querySelectorAll("[data-palette-name]").forEach(b => b.classList.toggle("active", b.dataset.paletteName === currentPalette.name));
+      document.querySelectorAll("[data-motif-id]").forEach(b => b.classList.toggle("active", b.dataset.motifId === currentMotif));
+      document.getElementById("aodBtn").classList.toggle("active", isAod);
+      document.getElementById("modalAodBtn").classList.toggle("active", isAod);
+      document.getElementById("modalScaleBtn").classList.toggle("active", isRealScale);
+      modalStage.classList.toggle("real-scale", isRealScale);
+
+      document.querySelectorAll(".dial-bg").forEach(el => el.setAttribute("fill", isAod ? "#000000" : currentPalette.c1));
+      document.querySelectorAll(".accent-fill").forEach(el => el.setAttribute("fill", currentPalette.c0));
+      document.querySelectorAll(".accent-stroke").forEach(el => el.setAttribute("stroke", currentPalette.c0));
       document.querySelectorAll(".aod-hide").forEach(el => el.style.opacity = isAod ? "0" : "");
       document.querySelectorAll(".aod-dim-strong").forEach(el => el.style.opacity = isAod ? "0.28" : "");
+
+      ["laurel", "blossom", "celestial"].forEach(id => {
+        document.querySelectorAll(".motif-" + id).forEach(el => {
+          el.style.display = currentMotif === id ? "inline" : "none";
+        });
+      });
     }
 
     const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -447,9 +856,7 @@
       const now = new Date();
       const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds(), ms = now.getMilliseconds();
       const hh = String(h).padStart(2, "0"), mm = String(m).padStart(2, "0");
-      const day = now.getDate();
-      const dow = DAYS[now.getDay()], mon = MONTHS[now.getMonth()];
-
+      const day = now.getDate(), dow = DAYS[now.getDay()], mon = MONTHS[now.getMonth()];
       const hAng = ((h % 12) + m / 60) * 30;
       const mAng = (m + s / 60) * 6;
       const sAng = (s + ms / 1000) * 6;
@@ -465,7 +872,7 @@
       requestAnimationFrame(tick);
     }
 
-    applyPalette();
+    syncUI();
     requestAnimationFrame(tick);
   </script>
 </body>

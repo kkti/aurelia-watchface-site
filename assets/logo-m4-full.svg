@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <!-- Aurelia Atelier — M4 Horizontal Brand Lockup -->
+  <g transform="translate(24, 24)">
+    <circle cx="56" cy="56" r="46" fill="none" stroke="#D9B87A" stroke-width="4.5" />
+    <line x1="56" y1="56" x2="35" y2="42" stroke="#D9B87A" stroke-width="4.8" stroke-linecap="round" />
+    <line x1="56" y1="56" x2="83" y2="36" stroke="#D9B87A" stroke-width="4.0" stroke-linecap="round" />
+    <circle cx="56" cy="56" r="5.5" fill="#D9B87A" />
+  </g>
+  <text x="164" y="92" fill="#D9B87A" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="8">AURELIA ATELIER</text>
+</svg>

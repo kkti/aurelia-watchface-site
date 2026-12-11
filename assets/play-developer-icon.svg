@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Aurelia Atelier — M4 Play Store Developer Icon (512x512 on Obsidian) -->
+  <rect width="512" height="512" fill="#090A0E" />
+  <circle cx="256" cy="256" r="158" fill="none" stroke="#D9B87A" stroke-width="16" />
+  <path d="M256,256 L186,210 L192,202 L262,246 Z" fill="#D9B87A" />
+  <path d="M256,256 L346,190 L351,197 L262,265 Z" fill="#D9B87A" />
+  <circle cx="256" cy="256" r="18" fill="#D9B87A" />
+</svg>

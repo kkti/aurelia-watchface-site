@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurelia Atelier — Quiet Luxury Watch Faces for Wear OS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta name="description" content="Aurelia Atelier crafts refined, battery-efficient Watch Face Format (WFF) watch faces for Wear OS smartwatches — Galaxy Watch, Pixel Watch, and more." />
+  <style>
+    :root {
+      --bg: #090a0e;
+      --surface: #12141b;
+      --border: rgba(217, 184, 122, 0.2);
+      --gold: #d9b87a;
+      --gold-soft: #b39762;
+      --text: #f0ebe1;
+      --muted: #98938a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #171a24 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      background: rgba(9, 10, 14, 0.86);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.24em;
+      font-size: 14px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--gold); text-decoration: none; }
+
+    .hero {
+      text-align: center;
+      padding: 84px 0 56px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .toolbar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .swatch-btn.active {
+      border-color: var(--gold);
+      color: var(--text);
+      background: rgba(217, 184, 122, 0.12);
+    }
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .aod-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--gold);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .aod-btn.active {
+      background: var(--gold);
+      color: #090a0e;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 24px;
+      padding: 20px 0 72px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(217, 184, 122, 0.48);
+    }
+    .bezel {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      padding: 8px;
+      margin-bottom: 18px;
+      background: linear-gradient(145deg, #e7c995 0%, #9b7a46 42%, #5c4625 74%, #d3b277 100%);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000;
+    }
+    .screen svg { width: 100%; height: 100%; display: block; }
+    .card h2 {
+      font-family: Georgia, serif;
+      font-weight: 400;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      flex: 1;
+    }
+    .tag {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pillars {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 52px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 28px;
+    }
+    .pillar h3 {
+      font-family: Georgia, serif;
+      font-weight: 400;
+      color: var(--gold);
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .pillar p { font-size: 13.5px; color: var(--muted); }
+
+    footer {
+      padding: 44px 0 56px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#D9B87A" stroke-width="3.2" />
+          <line x1="32" y1="32" x2="19.5" y2="23.5" stroke="#D9B87A" stroke-width="3.4" stroke-linecap="round" />
+          <line x1="32" y1="32" x2="47.5" y2="21" stroke="#D9B87A" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="32" cy="32" r="3.4" fill="#D9B87A" />
+        </svg>
+        <span>Aurelia Atelier</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#collection">Collection</a>
+        <a href="#craft">Craft &amp; WFF</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:info@kodybase.com">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Wear OS Watch Face Studio</div>
+      <h1>Quiet Luxury for Your Wrist</h1>
+      <p>Timeless horological watch faces crafted natively in Google's Watch Face Format for Samsung Galaxy Watch, Google Pixel Watch, and Wear OS 4, 5 &amp; 6.</p>
+
+      <div class="toolbar" id="toolbar">
+        <button class="aod-btn" id="aodBtn" type="button">Preview AOD</button>
+      </div>
+    </section>
+
+    <section id="collection" class="grid">
+      <!-- 1. Botanica Gold -->
+      <article class="card">
+        <div class="bezel"><div class="screen">
+          <svg viewBox="0 0 450 450" id="svg-botanica">
+            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#0A0E17" />
+            <g class="accent-stroke aod-dim-strong" fill="none" stroke="#D9B87A" opacity="0.88">
+              <circle cx="225" cy="225" r="207" stroke-width="1" opacity="0.35" />
+              <path d="M78,195 C80,145 108,100 158,76 C172,69 185,66 196,65" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M85,172 C74,160 72,146 80,136 C89,144 92,158 85,172 Z" stroke-width="1.1" />
+              <path d="M108,126 C99,112 100,98 110,90 C118,100 118,114 108,126 Z" stroke-width="1.1" />
+              <path d="M372,195 C370,145 342,100 292,76 C278,69 265,66 254,65" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M365,172 C376,160 378,146 370,136 C361,144 358,158 365,172 Z" stroke-width="1.1" />
+              <path d="M342,126 C351,112 350,98 340,90 C332,100 332,114 342,126 Z" stroke-width="1.1" />
+              <path d="M78,255 C80,305 108,350 158,374" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M372,255 C370,305 342,350 292,374" stroke-width="1.5" stroke-linecap="round" />
+            </g>
+            <g class="accent-fill" fill="#D9B87A" font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+              <text x="225" y="72" font-size="28">XII</text>
+              <text x="225" y="398" font-size="28">VI</text>
+              <text x="61" y="234" font-size="26">IX</text>
+              <text x="389" y="234" font-size="26">III</text>
+            </g>
+            <text class="accent-fill" x="225" y="130" fill="#D9B87A" font-family="Georgia, serif" font-size="14" letter-spacing="3.5" text-anchor="middle" opacity="0.85">AURELIA</text>
+            <g transform="translate(300,207)">
+              <rect class="accent-stroke" x="2" y="2" width="44" height="32" rx="4" fill="rgba(5,7,12,0.85)" stroke="#D9B87A" stroke-width="1.5" />
+              <text class="accent-fill live-day" x="24" y="25" fill="#D9B87A" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="middle">11</text>
+            </g>
+            <text class="accent-fill" x="225" y="325" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">88%</text>
+            <g class="hand-hour" transform="rotate(305 225 225)"><path class="accent-fill" d="M225,105 L230,213 L225,237 L220,213 Z" fill="#D9B87A" /></g>
+            <g class="hand-minute" transform="rotate(60 225 225)"><path class="accent-fill" d="M225,57 L229,215 L225,239 L221,215 Z" fill="#D9B87A" /></g>
+            <g class="hand-second aod-hide" transform="rotate(216 225 225)"><rect class="accent-fill" x="224.2" y="51" width="1.6" height="194" fill="#D9B87A" opacity="0.8" /></g>
+            <circle class="accent-fill" cx="225" cy="225" r="7" fill="#D9B87A" />
+            <circle cx="225" cy="225" r="3" fill="#090a0e" />
+          </svg>
+        </div></div>
+        <h2>Botanica Gold</h2>
+        <p>Analog jewelry watch face with 4 selectable motifs (Laurel, Blossom, Celestial Arc, Minimal), 6 luxury palettes, and 2 complications.</p>
+        <span class="tag">Google Play • Coming Soon</span>
+      </article>
+
+      <!-- 2. Editorial Minimal -->
+      <article class="card">
+        <div class="bezel"><div class="screen">
+          <svg viewBox="0 0 450 450" id="svg-editorial">
+            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#0A0E17" />
+            <circle class="accent-stroke aod-hide" cx="225" cy="225" r="204" fill="none" stroke="#D9B87A" stroke-width="2" opacity="0.22" />
+            <circle class="accent-stroke aod-hide" cx="225" cy="225" r="204" fill="none" stroke="#D9B87A" stroke-width="3.5" stroke-dasharray="920 1282" stroke-linecap="round" transform="rotate(-90 225 225)" />
+            <text class="accent-fill" x="225" y="82" fill="#D9B87A" font-family="Georgia, serif" font-size="13" letter-spacing="3.5" text-anchor="middle" opacity="0.75">AURELIA</text>
+            <text class="accent-fill" x="225" y="132" fill="#D9B87A" font-family="sans-serif" font-size="21" text-anchor="middle">18°</text>
+            <text class="accent-fill live-time" x="225" y="256" fill="#D9B87A" font-family="Georgia, serif" font-size="102" text-anchor="middle">10:50</text>
+            <text class="accent-fill live-date-full" x="225" y="314" fill="#D9B87A" font-family="sans-serif" font-size="20" letter-spacing="2" text-anchor="middle">FRI 11 DEC</text>
+            <text class="accent-fill aod-hide" x="225" y="360" fill="#D9B87A" font-family="sans-serif" font-size="19" opacity="0.75" text-anchor="middle">6,840</text>
+          </svg>
+        </div></div>
+        <h2>Editorial Minimal</h2>
+        <p>High-fashion serif digital typography paired with a hairline step-goal progress ring and clean customizable complications.</p>
+        <span class="tag">Google Play • Coming Soon</span>
+      </article>
+
+      <!-- 3. Satin Classic -->
+      <article class="card">
+        <div class="bezel"><div class="screen">
+          <svg viewBox="0 0 450 450" id="svg-satin">
+            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#071612" />
+            <g class="accent-fill" fill="#D9B87A">
+              <rect x="219.5" y="28" width="3" height="36" /><rect x="227.5" y="28" width="3" height="36" />
+              <rect x="223" y="386" width="4" height="36" />
+              <rect x="386" y="223" width="36" height="4" />
+              <rect x="28" y="223" width="36" height="4" />
+              <path d="M322,55 L325.2,56.8 L307.2,88 L304,86.2 Z" />
+              <path d="M393.2,124.8 L395,128 L363.8,146 L362,142.8 Z" />
+              <path d="M395,322 L393.2,325.2 L362,307.2 L363.8,304 Z" />
+              <path d="M325.2,393.2 L322,395 L304,363.8 L307.2,362 Z" />
+              <path d="M128,395 L124.8,393.2 L142.8,362 L146,363.8 Z" />
+              <path d="M56.8,325.2 L55,322 L86.2,304 L88,307.2 Z" />
+              <path d="M55,128 L56.8,124.8 L88,142.8 L86.2,146 Z" />
+              <path d="M124.8,56.8 L128,55 L146,86.2 L142.8,88 Z" />
+            </g>
+            <text class="accent-fill" x="225" y="128" fill="#D9B87A" font-family="Georgia, serif" font-size="17" letter-spacing="3.5" text-anchor="middle">AURELIA</text>
+            <text class="accent-fill aod-hide" x="126" y="232" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">88%</text>
+            <text class="accent-fill live-day-short" x="324" y="232" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">FRI 11</text>
+            <text class="accent-fill" x="225" y="324" fill="#D9B87A" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">6,420</text>
+            <g class="hand-hour" transform="rotate(305 225 225)"><path class="accent-fill" d="M225,101 Q231,167 228,219 L225,237 L222,219 Q219,167 225,101 Z" fill="#D9B87A" /></g>
+            <g class="hand-minute" transform="rotate(60 225 225)"><path class="accent-fill" d="M225,55 Q229.5,145 227.5,217 L225,239 L222.5,217 Q220.5,145 225,55 Z" fill="#D9B87A" /></g>
+            <g class="hand-second aod-hide" transform="rotate(216 225 225)"><rect class="accent-fill" x="224.3" y="51" width="1.4" height="194" fill="#D9B87A" opacity="0.8" /></g>
+            <circle class="accent-fill" cx="225" cy="225" r="7" fill="#D9B87A" />
+            <circle cx="225" cy="225" r="3" fill="#071612" />
+          </svg>
+        </div></div>
+        <h2>Satin Classic</h2>
+        <p>Timeless Swiss-inspired baton dial with double 12-o'clock index, sculpted leaf hands, and 3 symmetrical frameless complications.</p>
+        <span class="tag">Google Play • Coming Soon</span>
+      </article>
+
+      <!-- 4. Lune Phase -->
+      <article class="card">
+        <div class="bezel"><div class="screen">
+          <svg viewBox="0 0 450 450" id="svg-lune">
+            <circle class="dial-bg" cx="225" cy="225" r="225" fill="#070C1A" />
+            <circle class="accent-stroke" cx="225" cy="225" r="207" fill="none" stroke="#D9B87A" stroke-width="0.9" opacity="0.35" />
+            <path class="accent-stroke aod-dim-strong" d="M78,196 A150,150 0 0,1 372,196" fill="none" stroke="#D9B87A" stroke-width="1" opacity="0.35" />
+            <path class="accent-fill aod-dim-strong" d="M236,88 A40,40 0 1,0 260,154 A31,31 0 1,1 236,88 Z" fill="#D9B87A" />
+            <path class="accent-fill aod-dim-strong" d="M148,118 Q149.2,125.8 157,127 Q149.2,128.2 148,136 Q146.8,128.2 139,127 Q146.8,125.8 148,118 Z" fill="#D9B87A" opacity="0.85" />
+            <path class="accent-fill aod-dim-strong" d="M302,118 Q303.2,125.8 311,127 Q303.2,128.2 302,136 Q300.8,128.2 293,127 Q300.8,125.8 302,118 Z" fill="#D9B87A" opacity="0.85" />
+            <line class="accent-stroke" x1="110" y1="196" x2="340" y2="196" stroke="#D9B87A" stroke-width="0.7" opacity="0.28" />
+            <text class="accent-fill live-time" x="225" y="282" fill="#D9B87A" font-family="Georgia, serif" font-size="82" text-anchor="middle">10:50</text>
+            <text class="accent-fill live-date-full" x="225" y="328" fill="#D9B87A" font-family="sans-serif" font-size="19" letter-spacing="1.8" text-anchor="middle">FRI 11 DEC</text>
+            <text class="accent-fill aod-hide" x="155" y="368" fill="#D9B87A" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">88%</text>
+            <text class="accent-fill aod-hide" x="295" y="368" fill="#D9B87A" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">6,420</text>
+          </svg>
+        </div></div>
+        <h2>Lune Phase</h2>
+        <p>Poetic celestial dome with sculpted crescent moon, starlight accents, serif digital time, and dual bottom complications.</p>
+        <span class="tag">Google Play • Coming Soon</span>
+      </article>
+    </section>
+
+    <section id="craft" class="pillars">
+      <div class="pillar">
+        <h3>Native Watch Face Format</h3>
+        <p>Built cleanly in Google's declarative WFF architecture with zero background code — smoother performance and longer battery life.</p>
+      </div>
+      <div class="pillar">
+        <h3>True AMOLED Always-On</h3>
+        <p>Every watch face transitions gracefully into an ultra-low-power pure-black Ambient mode designed to protect your display.</p>
+      </div>
+      <div class="pillar">
+        <h3>Wear OS 4, 5 &amp; 6 Ready</h3>
+        <p>Engineered for Samsung Galaxy Watch, Google Pixel Watch, OnePlus Watch, and all modern circular Wear OS smartwatches.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>
+      <strong>Aurelia Atelier</strong> • Operated by Tomáš Dvořák (IČO 70577200), Kralupy nad Vltavou, Czech Republic
+    </div>
+    <div>
+      <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="mailto:info@kodybase.com">info@kodybase.com</a>
+    </div>
+  </footer>
+
+  <script>
+    const PALETTES = [
+      { name: "Champagne", c0: "#D9B87A", c1: "#0A0E17" },
+      { name: "Rose Noir", c0: "#E4B4A2", c1: "#060608" },
+      { name: "Emerald", c0: "#E2C285", c1: "#071612" },
+      { name: "Pearl", c0: "#E6E9EF", c1: "#0B0F17" },
+      { name: "Burgundy", c0: "#E5C287", c1: "#1A080D" }
+    ];
+    let current = PALETTES[0];
+    let isAod = false;
+    const toolbar = document.getElementById("toolbar");
+    const aodBtn = document.getElementById("aodBtn");
+
+    PALETTES.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch-btn" + (idx === 0 ? " active" : "");
+      btn.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${p.c0} 50%,${p.c1} 50%)"></span>${p.name}`;
+      btn.onclick = () => {
+        current = p;
+        document.querySelectorAll(".swatch-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyPalette();
+      };
+      toolbar.insertBefore(btn, aodBtn);
+    });
+
+    aodBtn.onclick = () => {
+      isAod = !isAod;
+      aodBtn.classList.toggle("active", isAod);
+      applyPalette();
+    };
+
+    function applyPalette() {
+      document.querySelectorAll(".dial-bg").forEach(el => el.setAttribute("fill", isAod ? "#000000" : current.c1));
+      document.querySelectorAll(".accent-fill").forEach(el => el.setAttribute("fill", current.c0));
+      document.querySelectorAll(".accent-stroke").forEach(el => el.setAttribute("stroke", current.c0));
+      document.querySelectorAll(".aod-hide").forEach(el => el.style.opacity = isAod ? "0" : "");
+      document.querySelectorAll(".aod-dim-strong").forEach(el => el.style.opacity = isAod ? "0.28" : "");
+    }
+
+    const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+    function tick() {
+      const now = new Date();
+      const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds(), ms = now.getMilliseconds();
+      const hh = String(h).padStart(2, "0"), mm = String(m).padStart(2, "0");
+      const day = now.getDate();
+      const dow = DAYS[now.getDay()], mon = MONTHS[now.getMonth()];
+
+      const hAng = ((h % 12) + m / 60) * 30;
+      const mAng = (m + s / 60) * 6;
+      const sAng = (s + ms / 1000) * 6;
+
+      document.querySelectorAll(".hand-hour").forEach(el => el.setAttribute("transform", `rotate(${hAng} 225 225)`));
+      document.querySelectorAll(".hand-minute").forEach(el => el.setAttribute("transform", `rotate(${mAng} 225 225)`));
+      document.querySelectorAll(".hand-second").forEach(el => el.setAttribute("transform", `rotate(${sAng} 225 225)`));
+      document.querySelectorAll(".live-time").forEach(el => el.textContent = `${hh}:${mm}`);
+      document.querySelectorAll(".live-day").forEach(el => el.textContent = String(day));
+      document.querySelectorAll(".live-day-short").forEach(el => el.textContent = `${dow} ${day}`);
+      document.querySelectorAll(".live-date-full").forEach(el => el.textContent = `${dow} ${day} ${mon}`);
+
+      requestAnimationFrame(tick);
+    }
+
+    applyPalette();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

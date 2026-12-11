@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Aurelia Atelier — M4 Minimalist Horological Mark (Transparent Background) -->
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#D9B87A" stroke-width="18" />
+  <!-- Hour hand (10 o'clock) -->
+  <path d="M256,256 L176,204 L182,196 L262,246 Z" fill="#D9B87A" />
+  <!-- Minute hand (2 o'clock / 10:10) -->
+  <path d="M256,256 L360,180 L365,187 L262,265 Z" fill="#D9B87A" />
+  <!-- Center pivot jewel -->
+  <circle cx="256" cy="256" r="20" fill="#D9B87A" />
+</svg>

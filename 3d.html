@@ -440,113 +440,157 @@
       });
     }
 
-    function addCurvedStrap(group, mat, width, thickness, startY, dir, ridged = false) {
-      const segs = 18;
-      const strapGroup = new THREE.Group();
+    function createBrushedMetalTex() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = "#888888";
+      g.fillRect(0, 0, 512, 512);
+      for (let y = 0; y < 512; y++) {
+        const v = 118 + Math.floor(Math.random() * 34);
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        g.fillRect(0, y, 512, 1);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return t;
+    }
+    const brushedTex = createBrushedMetalTex();
+
+    function addClosedWristStrap(group, mat, buckleMat, width, thickness, startY, ridged = false) {
+      // Builds a realistic 3D closed oval wrist-loop strap wrapping behind the watch + metallic buckle & keeper
+      const loopCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0,  startY,        -0.02),
+        new THREE.Vector3(0,  startY + 0.52, -0.32),
+        new THREE.Vector3(0,  startY + 0.62, -1.05),
+        new THREE.Vector3(0,  startY + 0.25, -1.78),
+        new THREE.Vector3(0,  0,             -2.02),
+        new THREE.Vector3(0, -startY - 0.25, -1.78),
+        new THREE.Vector3(0, -startY - 0.62, -1.05),
+        new THREE.Vector3(0, -startY - 0.52, -0.32),
+        new THREE.Vector3(0, -startY,        -0.02)
+      ]);
+
+      const segs = 56;
+      const frames = loopCurve.computeFrenetFrames(segs, false);
       for (let i = 0; i < segs; i++) {
         const t = i / (segs - 1);
-        const angle = t * 0.78; // gentle wrist curvature backward (-Z)
-        const radius = 1.65;
-        const y = dir * (startY + Math.sin(angle) * radius * 0.86);
-        const z = -0.02 - (1 - Math.cos(angle)) * radius * 0.92;
-        const w = width * (1 - t * 0.14);
-        const h = 0.115;
-        const th = ridged ? thickness * (i % 2 === 0 ? 1.18 : 0.85) : thickness;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, th), mat);
-        mesh.position.set(0, y, z);
-        mesh.rotation.x = dir * angle;
-        strapGroup.add(mesh);
+        const p = loopCurve.getPointAt(t);
+        const tangent = loopCurve.getTangentAt(t).normalize();
+        // Taper width slightly toward the clasp at the back
+        const distFromCase = Math.sin(t * Math.PI);
+        const w = width * (1 - distFromCase * 0.14);
+        const th = ridged ? thickness * (i % 2 === 0 ? 1.24 : 0.82) : thickness;
+        const segLen = 0.145;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, segLen, th), mat);
+        mesh.position.copy(p);
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+        mesh.quaternion.copy(q);
+        group.add(mesh);
       }
-      group.add(strapGroup);
+
+      // Metallic clasp buckle & keeper loop at the back of the strap
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(width * 0.94, 0.22, thickness * 1.9), buckleMat);
+      buckle.position.set(0, -0.18, -2.01);
+      group.add(buckle);
+
+      const keeper = new THREE.Mesh(new THREE.BoxGeometry(width * 0.96, 0.13, thickness * 2.1), buckleMat);
+      keeper.position.set(0, 0.22, -1.98);
+      keeper.rotation.x = 0.14;
+      group.add(keeper);
     }
 
     function buildWatchModel(modelId) {
       while (watchRoot.children.length) watchRoot.remove(watchRoot.children[0]);
 
       const group = new THREE.Group();
+      // Center the watch + closed strap slightly forward so orbit pivot stays right on the dial
+      group.position.z = 0.35;
+
       const sapphireMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.11,
         roughness: 0.03,
         metalness: 0.0,
         reflectivity: 1.0,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.03
+        clearcoatRoughness: 0.03,
+        depthWrite: false
       });
+
+      const innerChamberMat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.4, metalness: 0.2 });
 
       if (modelId === "classic") {
         // --- GALAXY CLASSIC • ROSE GOLD ---
-        const roseGold = new THREE.MeshStandardMaterial({ color: 0xe3b19c, metalness: 0.92, roughness: 0.2 });
-        const roseBrushed = new THREE.MeshStandardMaterial({ color: 0xd6a18b, metalness: 0.88, roughness: 0.34 });
+        const roseGold = new THREE.MeshStandardMaterial({ color: 0xe3b19c, metalness: 0.92, roughness: 0.18, roughnessMap: brushedTex });
+        const roseBrushed = new THREE.MeshStandardMaterial({ color: 0xd6a18b, metalness: 0.88, roughness: 0.32, roughnessMap: brushedTex });
 
-        // Main cylindrical case body
         const body = new THREE.Mesh(new THREE.CylinderGeometry(1.03, 0.99, 0.28, 72), roseBrushed);
         body.rotation.x = Math.PI / 2;
         group.add(body);
 
-        // Raised chamfered bezel ring
+        // Recessed dark inner dial wall
+        const chamber = new THREE.Mesh(new THREE.CylinderGeometry(0.91, 0.91, 0.06, 72), innerChamberMat);
+        chamber.rotation.x = Math.PI / 2;
+        chamber.position.z = 0.145;
+        group.add(chamber);
+
         const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.075, 24, 72), roseGold);
-        bezel.position.z = 0.14;
+        bezel.position.z = 0.155;
         group.add(bezel);
 
-        // 60 precision flutes around the outer bezel
-        const fluteGeo = new THREE.BoxGeometry(0.014, 0.04, 0.08);
+        // 60 precision flutes around outer bezel
+        const fluteGeo = new THREE.BoxGeometry(0.014, 0.04, 0.075);
         for (let i = 0; i < 60; i++) {
           const a = (i / 60) * Math.PI * 2;
           const f = new THREE.Mesh(fluteGeo, roseGold);
-          f.position.set(Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0.13);
+          f.position.set(Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0.145);
           f.rotation.z = a;
           group.add(f);
         }
 
-        // Tactile knurled crown at 3 o'clock
+        // Tactile crown at 3 o'clock
         const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.13, 32), roseGold);
         crown.rotation.z = Math.PI / 2;
         crown.position.set(1.08, 0, 0.01);
         group.add(crown);
 
-        // Side pushers at 2 & 4 o'clock
         [0.44, -0.44].forEach(ang => {
-          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.11, 24), roseGold);
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.062, 0.11, 24), roseGold);
           p.position.set(Math.cos(ang) * 1.04, Math.sin(ang) * 1.04, 0.01);
           p.rotation.z = ang - Math.PI / 2;
           group.add(p);
         });
 
-        // 4 Sculpted lugs
         [[-0.44, 1.04, 0.12], [0.44, 1.04, -0.12], [-0.44, -1.04, -0.12], [0.44, -1.04, 0.12]].forEach(([x, y, rot]) => {
-          const lug = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.4, 0.18), roseGold);
+          const lug = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.38, 0.17), roseGold);
           lug.position.set(x, y, -0.02);
           lug.rotation.z = rot;
           group.add(lug);
         });
 
-        // Cream stitched leather straps
         const leatherMat = new THREE.MeshStandardMaterial({
           map: createLeatherTexture("#ded3bf", "rgba(155,140,115,0.65)"),
           roughness: 0.72,
           metalness: 0.04
         });
-        addCurvedStrap(group, leatherMat, 0.74, 0.085, 1.08, 1);
-        addCurvedStrap(group, leatherMat, 0.74, 0.085, 1.08, -1);
+        addClosedWristStrap(group, leatherMat, roseGold, 0.74, 0.08, 1.04, false);
 
-        // Live AMOLED Screen & Sapphire Crystal
-        const screen = new THREE.Mesh(new THREE.CircleGeometry(0.89, 72), screenMat);
-        screen.position.z = 0.155;
+        const screen = new THREE.Mesh(new THREE.CircleGeometry(0.885, 72), screenMat);
+        screen.position.z = 0.185;
         group.add(screen);
 
-        const glass = new THREE.Mesh(new THREE.CircleGeometry(0.91, 72), sapphireMat);
-        glass.position.z = 0.185;
+        const glass = new THREE.Mesh(new THREE.CircleGeometry(0.905, 72), sapphireMat);
+        glass.position.z = 0.21;
         group.add(glass);
 
         addCasebackSensor(group, -0.15);
 
       } else if (modelId === "pixel") {
         // --- PIXEL WATCH • CHAMPAGNE PEBBLE ---
-        const champGold = new THREE.MeshStandardMaterial({ color: 0xe6cb94, metalness: 0.94, roughness: 0.16 });
+        const champGold = new THREE.MeshStandardMaterial({ color: 0xe6cb94, metalness: 0.94, roughness: 0.15 });
 
-        // Pebble curved underside body
         const pts = [];
         for (let i = 0; i <= 18; i++) {
           const t = i / 18;
@@ -557,47 +601,42 @@
         pebble.rotation.x = Math.PI / 2;
         group.add(pebble);
 
-        // Thin polished rim
         const rim = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.032, 20, 72), champGold);
-        rim.position.z = 0.09;
+        rim.position.z = 0.095;
         group.add(rim);
 
-        // Smooth rounded pebble crown at 3 o'clock
         const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.13, 32), champGold);
         crown.rotation.z = Math.PI / 2;
         crown.position.set(1.04, 0, 0.01);
         group.add(crown);
 
-        // Flush taupe fluoroelastomer straps
         const taupeMat = new THREE.MeshStandardMaterial({
           map: createLeatherTexture("#8c8175", null),
-          roughness: 0.58,
+          roughness: 0.56,
           metalness: 0.05
         });
-        addCurvedStrap(group, taupeMat, 0.68, 0.08, 0.96, 1);
-        addCurvedStrap(group, taupeMat, 0.68, 0.08, 0.96, -1);
+        addClosedWristStrap(group, taupeMat, champGold, 0.68, 0.078, 0.94, false);
 
-        // AMOLED screen + high-dome 3D sapphire pebble glass
-        const screen = new THREE.Mesh(new THREE.CircleGeometry(0.93, 72), screenMat);
-        screen.position.z = 0.115;
+        const screen = new THREE.Mesh(new THREE.CircleGeometry(0.935, 72), screenMat);
+        screen.position.z = 0.125;
         group.add(screen);
 
         const domeGeo = new THREE.SphereGeometry(1.75, 64, 24, 0, Math.PI * 2, 0, 0.57);
         const dome = new THREE.Mesh(domeGeo, sapphireMat);
         dome.rotation.x = Math.PI / 2;
-        dome.position.z = -1.35;
+        dome.position.z = -1.33;
         group.add(dome);
 
         addCasebackSensor(group, -0.17);
 
       } else {
-        // --- GALAXY ULTRA • BRUSHED TITANIUM ---
-        const titanium = new THREE.MeshStandardMaterial({ color: 0x5c616c, metalness: 0.86, roughness: 0.34 });
-        const darkBezel = new THREE.MeshStandardMaterial({ color: 0x2a2e36, metalness: 0.82, roughness: 0.28 });
-        const orangeCrown = new THREE.MeshStandardMaterial({ color: 0xd96b27, metalness: 0.65, roughness: 0.28 });
+        // --- GALAXY ULTRA • BRUSHED TITANIUM (Zero z-fighting, closed ridged ocean strap + orange-ringed crown) ---
+        const titanium = new THREE.MeshStandardMaterial({ color: 0x8f949d, metalness: 0.88, roughness: 0.28, roughnessMap: brushedTex });
+        const darkBezel = new THREE.MeshStandardMaterial({ color: 0x1c1f26, metalness: 0.78, roughness: 0.26 });
+        const orangeRingMat = new THREE.MeshStandardMaterial({ color: 0xe3661e, metalness: 0.55, roughness: 0.25 });
 
-        // Squircle cushion case
-        const s = 0.98, r = 0.42;
+        // Squircle cushion case: extends from z = -0.15 to z = +0.15 (bevel front = +0.15)
+        const s = 1.0, r = 0.44;
         const shape = new THREE.Shape();
         shape.moveTo(-s + r, -s);
         shape.lineTo(s - r, -s);
@@ -610,50 +649,71 @@
         shape.quadraticCurveTo(-s, -s, -s + r, -s);
 
         const cushion = new THREE.Mesh(
-          new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4 }),
+          new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 6 }),
           titanium
         );
-        cushion.position.z = -0.12;
+        cushion.position.z = -0.11; // Front bevel strictly ends at z = +0.15
         group.add(cushion);
 
-        // Recessed round dark bezel with 12 notches
-        const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.085, 24, 72), darkBezel);
-        bezel.position.z = 0.16;
+        // Dark recessed chamber strictly in front of cushion (+0.165)
+        const chamber = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.04, 72), innerChamberMat);
+        chamber.rotation.x = Math.PI / 2;
+        chamber.position.z = 0.165;
+        group.add(chamber);
+
+        // Raised dark metallic round bezel strictly in front (+0.195)
+        const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.075, 28, 72), darkBezel);
+        bezel.position.z = 0.195;
         group.add(bezel);
 
-        const notchGeo = new THREE.BoxGeometry(0.028, 0.075, 0.025);
+        // 12 crisp machined titanium bezel notches
+        const notchGeo = new THREE.BoxGeometry(0.026, 0.07, 0.02);
         for (let i = 0; i < 12; i++) {
           const a = (i / 12) * Math.PI * 2;
           const n = new THREE.Mesh(notchGeo, titanium);
-          n.position.set(Math.cos(a) * 0.92, Math.sin(a) * 0.92, 0.24);
+          n.position.set(Math.cos(a) * 0.90, Math.sin(a) * 0.90, 0.268);
           n.rotation.z = a + Math.PI / 2;
           group.add(n);
         }
 
-        // Signature orange Quick Button + titanium guard
-        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.66, 0.22), darkBezel);
-        guard.position.set(1.06, 0, 0.02);
+        // Sculpted titanium crown guard + rounded top/bottom pill buttons + orange-ringed Quick Button
+        const guard = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.56, 8, 20), darkBezel);
+        guard.position.set(1.03, 0, 0.01);
         group.add(guard);
 
-        const qBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 28), orangeCrown);
-        qBtn.rotation.z = Math.PI / 2;
-        qBtn.position.set(1.13, 0, 0.02);
-        group.add(qBtn);
+        // Orange anodized outer ring + brushed titanium center cap (matches real Galaxy Watch Ultra)
+        const orangeOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.12, 32), orangeRingMat);
+        orangeOuter.rotation.z = Math.PI / 2;
+        orangeOuter.position.set(1.11, 0, 0.02);
+        group.add(orangeOuter);
 
-        // Matte-black ridged sport straps
-        const sportMat = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.72, metalness: 0.08 });
-        addCurvedStrap(group, sportMat, 0.86, 0.1, 1.05, 1, true);
-        addCurvedStrap(group, sportMat, 0.86, 0.1, 1.05, -1, true);
+        const capCenter = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.135, 32), titanium);
+        capCenter.rotation.z = Math.PI / 2;
+        capCenter.position.set(1.115, 0, 0.02);
+        group.add(capCenter);
 
-        const screen = new THREE.Mesh(new THREE.CircleGeometry(0.84, 72), screenMat);
-        screen.position.z = 0.17;
+        // Top & bottom sculpted pill pushers
+        [0.42, -0.42].forEach(yOff => {
+          const pill = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.16, 6, 16), titanium);
+          pill.position.set(1.06, yOff, 0.02);
+          pill.rotation.z = yOff > 0 ? 0.18 : -0.18;
+          group.add(pill);
+        });
+
+        // Closed-loop matte-black ridged ocean sport strap + titanium buckle & keeper
+        const sportMat = new THREE.MeshStandardMaterial({ color: 0x1c1e24, roughness: 0.68, metalness: 0.06 });
+        addClosedWristStrap(group, sportMat, titanium, 0.84, 0.105, 0.98, true);
+
+        // AMOLED screen strictly at z = +0.20 (well clear of cushion +0.15!)
+        const screen = new THREE.Mesh(new THREE.CircleGeometry(0.845, 72), screenMat);
+        screen.position.z = 0.20;
         group.add(screen);
 
         const glass = new THREE.Mesh(new THREE.CircleGeometry(0.86, 72), sapphireMat);
-        glass.position.z = 0.21;
+        glass.position.z = 0.235;
         group.add(glass);
 
-        addCasebackSensor(group, -0.17);
+        addCasebackSensor(group, -0.16);
       }
 
       watchRoot.add(group);

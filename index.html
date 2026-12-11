@@ -53,17 +53,12 @@
     .nav-links a { color: var(--muted); }
     .nav-links a:hover { color: var(--gold); text-decoration: none; }
 
-    .hero { text-align: center; padding: 72px 0 44px; }
+    .hero { text-align: center; padding: 68px 0 40px; }
     .eyebrow { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
     .hero h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(32px, 5vw, 52px); line-height: 1.15; margin-bottom: 16px; }
-    .hero p { max-width: 600px; margin: 0 auto 28px; color: var(--muted); font-size: 15.5px; }
+    .hero p { max-width: 600px; margin: 0 auto 26px; color: var(--muted); font-size: 15.5px; }
 
-    .controls-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .controls-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .toolbar {
       display: inline-flex;
       flex-wrap: wrap;
@@ -114,186 +109,103 @@
     }
     .aod-btn.active { background: var(--gold); color: #090a0e; font-weight: 600; }
 
-    /* Realistic Watch Hardware Shell */
-    .watch-shell {
+    /* Watch Stage: supports both Neutral Studio Ring AND Photorealistic Watch Photos */
+    .watch-stage {
       position: relative;
-      display: inline-flex;
-      flex-direction: column;
+      width: 230px;
+      height: 230px;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 30px 14px;
+      margin-bottom: 14px;
+      background: transparent;
       user-select: none;
     }
-    .watch-strap {
+    .watch-photo {
       position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 44%;
-      height: 46px;
-      z-index: 1;
-      transition: all 0.25s ease;
-    }
-    .watch-strap.top {
-      top: 0;
-      border-radius: 10px 10px 2px 2px;
-      box-shadow: inset 0 8px 14px rgba(0,0,0,0.45);
-    }
-    .watch-strap.bottom {
-      bottom: 0;
-      border-radius: 2px 2px 10px 10px;
-      box-shadow: inset 0 -8px 14px rgba(0,0,0,0.45);
-    }
-    .watch-lugs {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 58%;
-      height: calc(100% - 34px);
-      border-radius: 16px;
-      z-index: 2;
-      transition: all 0.25s ease;
-    }
-    .watch-case {
-      position: relative;
-      z-index: 3;
-      width: 196px;
-      height: 196px;
-      border-radius: 50%;
-      padding: 9px;
-      transition: all 0.25s ease;
-    }
-    .watch-crown {
-      position: absolute;
-      right: -10px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 10px;
-      height: 28px;
-      border-radius: 3px;
-      z-index: 2;
-      transition: all 0.25s ease;
-    }
-    .watch-pusher {
-      position: absolute;
-      right: -7px;
-      width: 7px;
-      height: 18px;
-      border-radius: 2px;
-      z-index: 2;
-      opacity: 0;
-      transition: all 0.25s ease;
-    }
-    .watch-pusher.p1 { top: 24%; transform: rotate(22deg); }
-    .watch-pusher.p2 { bottom: 24%; transform: rotate(-22deg); }
-
-    .screen {
+      inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      display: none;
+      pointer-events: none;
+    }
+    .watch-screen {
+      position: relative;
+      z-index: 2;
       border-radius: 50%;
       overflow: hidden;
       background: #000;
-      position: relative;
-      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9);
+      transition: width 0.2s ease, height 0.2s ease;
     }
-    .screen::after {
+    .watch-screen svg { width: 100%; height: 100%; display: block; }
+    .watch-screen::after {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: 50%;
       pointer-events: none;
-      background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 44%, rgba(255,255,255,0.03) 100%);
-    }
-    .screen svg { width: 100%; height: 100%; display: block; }
-
-    /* Hardware Model 1: Galaxy Classic (Rose Gold + Cream Leather) */
-    [data-watch-model="classic"] .watch-strap {
-      background: linear-gradient(90deg, #cbbba3 0%, #e5dac7 50%, #c6b59d 100%);
-      border-left: 1px solid rgba(255,255,255,0.22);
-      border-right: 1px solid rgba(0,0,0,0.25);
-    }
-    [data-watch-model="classic"] .watch-lugs {
-      background: linear-gradient(145deg, #ecc0ad, #9f6d59, #d59f8a);
-    }
-    [data-watch-model="classic"] .watch-case {
-      border-radius: 50%;
-      padding: 10px;
-      background: linear-gradient(145deg, #f1c6b3 0%, #a5715c 45%, #6a4435 76%, #dfb09c 100%);
-      box-shadow: 0 22px 42px rgba(0,0,0,0.62), inset 0 2px 4px rgba(255,235,225,0.55);
-    }
-    [data-watch-model="classic"] .watch-crown,
-    [data-watch-model="classic"] .watch-pusher {
-      background: linear-gradient(180deg, #f0c5b2, #8c5c49, #d8a48f);
-      opacity: 1;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 42%, rgba(255,255,255,0.02) 100%);
     }
 
-    /* Hardware Model 2: Pixel Watch (Champagne Pebble + Taupe Band) */
-    [data-watch-model="pixel"] .watch-strap {
-      background: linear-gradient(90deg, #7e7368 0%, #9b8f82 50%, #766b60 100%);
-      width: 40%;
+    /* Mode 1: Neutral Studio Look (clean golden bezel ring) */
+    [data-watch-model="neutral"] .watch-stage {
+      background: transparent;
     }
-    [data-watch-model="pixel"] .watch-lugs { opacity: 0; }
-    [data-watch-model="pixel"] .watch-case {
-      border-radius: 50%;
-      padding: 5px;
-      background: linear-gradient(145deg, #ead19f 0%, #9a7d4a 52%, #594624 85%, #d6b67d 100%);
-      box-shadow: 0 22px 42px rgba(0,0,0,0.68), inset 0 2px 8px rgba(255,248,230,0.45);
-    }
-    [data-watch-model="pixel"] .watch-crown {
-      background: linear-gradient(180deg, #ebd2a2, #8a6d3c, #d4b47a);
-      height: 24px;
-      border-radius: 5px;
-    }
-
-    /* Hardware Model 3: Galaxy Ultra (Brushed Titanium Squircle + Obsidian Band) */
-    [data-watch-model="ultra"] .watch-strap {
-      background: repeating-linear-gradient(180deg, #1b1d22 0px, #1b1d22 5px, #121418 5px, #121418 9px);
-      width: 48%;
-    }
-    [data-watch-model="ultra"] .watch-lugs {
-      width: 68%;
-      border-radius: 26px;
-      background: linear-gradient(145deg, #646a75, #2b2f37, #4f545e);
-    }
-    [data-watch-model="ultra"] .watch-case {
-      border-radius: 36%;
-      padding: 13px;
-      background: linear-gradient(145deg, #7a808c 0%, #393e47 46%, #1f2228 80%, #5b606b 100%);
-      box-shadow: 0 24px 46px rgba(0,0,0,0.72), inset 0 2px 4px rgba(255,255,255,0.28);
-    }
-    [data-watch-model="ultra"] .watch-crown {
-      background: linear-gradient(180deg, #e59a56, #a45b23, #d98740);
-      height: 30px;
-      right: -11px;
-    }
-    [data-watch-model="ultra"] .watch-pusher {
-      background: linear-gradient(180deg, #6e7480, #2b2f37);
-      opacity: 1;
-    }
-
-    /* Hardware Model 4: Minimalist Silver Steel + Black Leather */
-    [data-watch-model="silver"] .watch-strap {
-      background: linear-gradient(90deg, #18191e 0%, #2a2c34 50%, #15161b 100%);
-    }
-    [data-watch-model="silver"] .watch-lugs {
-      background: linear-gradient(145deg, #e8ecf2, #8d94a0, #cfd5de);
-    }
-    [data-watch-model="silver"] .watch-case {
-      border-radius: 50%;
+    [data-watch-model="neutral"] .watch-screen {
+      width: 204px;
+      height: 204px;
       padding: 8px;
-      background: linear-gradient(145deg, #f2f5fa 0%, #99a0ad 48%, #5b616c 80%, #d9dfe8 100%);
-      box-shadow: 0 22px 42px rgba(0,0,0,0.64), inset 0 2px 4px rgba(255,255,255,0.65);
+      background: linear-gradient(145deg, #e7c995 0%, #9b7a46 42%, #5c4625 74%, #d3b277 100%);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6);
     }
-    [data-watch-model="silver"] .watch-crown {
-      background: linear-gradient(180deg, #eff2f7, #7a818d, #d3d9e2);
-      height: 24px;
+    [data-watch-model="neutral"] .watch-screen svg {
+      border-radius: 50%;
+    }
+
+    /* Mode 2–4: Photorealistic Watch Photos with pixel-exact centered screen overlay */
+    [data-watch-model="classic"] .watch-photo,
+    [data-watch-model="pixel"] .watch-photo,
+    [data-watch-model="ultra"] .watch-photo {
+      display: block;
+    }
+    [data-watch-model="classic"] .watch-screen,
+    [data-watch-model="pixel"] .watch-screen,
+    [data-watch-model="ultra"] .watch-screen {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0;
+      background: #000;
+      box-shadow: none;
+    }
+
+    /* Exact measured black screen coordinates from our 800x800 studio watch photos */
+    [data-watch-model="classic"] .watch-screen {
+      left: 49.90%;
+      top: 49.90%;
+      width: 38.6%;
+      height: 38.6%;
+    }
+    [data-watch-model="pixel"] .watch-screen {
+      left: 50.29%;
+      top: 50.39%;
+      width: 42.6%;
+      height: 42.6%;
+    }
+    [data-watch-model="ultra"] .watch-screen {
+      left: 49.90%;
+      top: 50.10%;
+      width: 39.9%;
+      height: 39.9%;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
       gap: 22px;
-      padding: 24px 0 70px;
+      padding: 20px 0 70px;
     }
     .card {
       background: var(--surface);
@@ -310,9 +222,8 @@
       transform: translateY(-4px);
       border-color: rgba(217, 184, 122, 0.55);
     }
-    .card h2 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; margin: 6px 0 6px; }
+    .card h2 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; margin-bottom: 6px; }
     .card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; flex: 1; }
-    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .preview-btn {
       font-size: 12px;
       letter-spacing: 0.08em;
@@ -320,7 +231,7 @@
       color: #090a0e;
       background: var(--gold);
       border: none;
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 999px;
       font-weight: 600;
       cursor: pointer;
@@ -349,11 +260,11 @@
       gap: 16px;
     }
 
-    /* Full Interactive Watch Preview Modal */
+    /* Full Interactive Preview Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 6, 10, 0.84);
+      background: rgba(5, 6, 10, 0.86);
       backdrop-filter: blur(10px);
       z-index: 100;
       display: none;
@@ -366,20 +277,20 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      max-width: 820px;
+      max-width: 860px;
       width: 100%;
       padding: 28px;
       display: grid;
-      grid-template-columns: minmax(260px, 340px) 1fr;
+      grid-template-columns: minmax(280px, 370px) 1fr;
       gap: 32px;
       align-items: center;
       position: relative;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78);
       max-height: 92vh;
       overflow-y: auto;
     }
-    @media (max-width: 720px) {
-      .modal { grid-template-columns: 1fr; padding: 22px; gap: 20px; }
+    @media (max-width: 740px) {
+      .modal { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
     }
     .modal-close {
       position: absolute;
@@ -394,18 +305,35 @@
       font-size: 18px;
       cursor: pointer;
     }
-    .modal-stage {
+    .modal-stage-wrap {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 330px;
+      min-height: 360px;
     }
-    .modal-stage .watch-case { width: 260px; height: 260px; }
-    .modal-stage.real-scale .watch-case { width: 160px; height: 160px; }
-    .modal-stage.real-scale .watch-shell { padding: 22px 10px; }
+    .modal-stage-wrap .watch-stage {
+      width: 360px;
+      height: 360px;
+      margin-bottom: 0;
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+    [data-watch-model="neutral"] .modal-stage-wrap .watch-screen {
+      width: 270px;
+      height: 270px;
+      padding: 10px;
+    }
+    .modal-stage-wrap.real-scale .watch-stage {
+      width: 250px;
+      height: 250px;
+    }
+    [data-watch-model="neutral"] .modal-stage-wrap.real-scale .watch-screen {
+      width: 165px;
+      height: 165px;
+      padding: 7px;
+    }
+
     .modal-panel h3 { font-family: Georgia, serif; font-weight: 400; font-size: 28px; margin-bottom: 6px; }
-    .modal-panel .desc { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .modal-panel .desc { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
     .group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin: 14px 0 8px; }
     .opt-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .opt-grid .pill-btn { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); }
@@ -437,14 +365,12 @@
     <section class="hero">
       <div class="eyebrow">Wear OS Watch Face Studio</div>
       <h1>Quiet Luxury for Your Wrist</h1>
-      <p>Try every watch face live on your smartwatch model. Crafted natively in Google's Watch Face Format for Galaxy Watch, Pixel Watch, and Wear OS 4, 5 &amp; 6.</p>
+      <p>Preview every watch face live on real Wear OS smartwatches or in our neutral studio view. Built natively in Google's Watch Face Format.</p>
 
       <div class="controls-stack">
-        <!-- Watch Hardware Selector -->
         <div class="toolbar" id="modelToolbar">
           <span class="toolbar-label">Watch</span>
         </div>
-        <!-- Color Palette & AOD Selector -->
         <div class="toolbar" id="paletteToolbar">
           <span class="toolbar-label">Palette</span>
           <button class="aod-btn" id="aodBtn" type="button">AOD Mode</button>
@@ -453,84 +379,44 @@
     </section>
 
     <section id="collection" class="grid">
-      <!-- 1. Botanica Gold -->
       <article class="card">
-        <div class="watch-shell">
-          <div class="watch-strap top"></div>
-          <div class="watch-strap bottom"></div>
-          <div class="watch-lugs"></div>
-          <div class="watch-case">
-            <div class="watch-crown"></div>
-            <div class="watch-pusher p1"></div>
-            <div class="watch-pusher p2"></div>
-            <div class="screen" data-face="botanica"></div>
-          </div>
+        <div class="watch-stage">
+          <img class="watch-photo" src="assets/watch-classic.jpg" alt="Smartwatch preview" />
+          <div class="watch-screen" data-face="botanica"></div>
         </div>
         <h2>Botanica Gold</h2>
         <p>Analog jewelry watch face with 4 selectable motifs (Laurel, Blossom, Celestial Arc, Minimal), 6 palettes, and 2 complications.</p>
-        <div class="card-actions">
-          <button class="preview-btn" type="button" data-open-preview="botanica">Try on Watch</button>
-        </div>
+        <button class="preview-btn" type="button" data-open-preview="botanica">Try on Watch</button>
       </article>
 
-      <!-- 2. Editorial Minimal -->
       <article class="card">
-        <div class="watch-shell">
-          <div class="watch-strap top"></div>
-          <div class="watch-strap bottom"></div>
-          <div class="watch-lugs"></div>
-          <div class="watch-case">
-            <div class="watch-crown"></div>
-            <div class="watch-pusher p1"></div>
-            <div class="watch-pusher p2"></div>
-            <div class="screen" data-face="editorial"></div>
-          </div>
+        <div class="watch-stage">
+          <img class="watch-photo" src="assets/watch-classic.jpg" alt="Smartwatch preview" />
+          <div class="watch-screen" data-face="editorial"></div>
         </div>
         <h2>Editorial Minimal</h2>
         <p>High-fashion serif digital typography paired with a hairline step-goal progress ring and clean customizable complications.</p>
-        <div class="card-actions">
-          <button class="preview-btn" type="button" data-open-preview="editorial">Try on Watch</button>
-        </div>
+        <button class="preview-btn" type="button" data-open-preview="editorial">Try on Watch</button>
       </article>
 
-      <!-- 3. Satin Classic -->
       <article class="card">
-        <div class="watch-shell">
-          <div class="watch-strap top"></div>
-          <div class="watch-strap bottom"></div>
-          <div class="watch-lugs"></div>
-          <div class="watch-case">
-            <div class="watch-crown"></div>
-            <div class="watch-pusher p1"></div>
-            <div class="watch-pusher p2"></div>
-            <div class="screen" data-face="satin"></div>
-          </div>
+        <div class="watch-stage">
+          <img class="watch-photo" src="assets/watch-classic.jpg" alt="Smartwatch preview" />
+          <div class="watch-screen" data-face="satin"></div>
         </div>
         <h2>Satin Classic</h2>
         <p>Timeless Swiss-inspired baton dial with double 12-o'clock index, sculpted leaf hands, and 3 symmetrical frameless complications.</p>
-        <div class="card-actions">
-          <button class="preview-btn" type="button" data-open-preview="satin">Try on Watch</button>
-        </div>
+        <button class="preview-btn" type="button" data-open-preview="satin">Try on Watch</button>
       </article>
 
-      <!-- 4. Lune Phase -->
       <article class="card">
-        <div class="watch-shell">
-          <div class="watch-strap top"></div>
-          <div class="watch-strap bottom"></div>
-          <div class="watch-lugs"></div>
-          <div class="watch-case">
-            <div class="watch-crown"></div>
-            <div class="watch-pusher p1"></div>
-            <div class="watch-pusher p2"></div>
-            <div class="screen" data-face="lune"></div>
-          </div>
+        <div class="watch-stage">
+          <img class="watch-photo" src="assets/watch-classic.jpg" alt="Smartwatch preview" />
+          <div class="watch-screen" data-face="lune"></div>
         </div>
         <h2>Lune Phase</h2>
         <p>Poetic celestial dome with sculpted crescent moon, starlight accents, serif digital time, and dual bottom complications.</p>
-        <div class="card-actions">
-          <button class="preview-btn" type="button" data-open-preview="lune">Try on Watch</button>
-        </div>
+        <button class="preview-btn" type="button" data-open-preview="lune">Try on Watch</button>
       </article>
     </section>
 
@@ -563,21 +449,14 @@
   <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <button class="modal-close" id="modalClose" type="button" aria-label="Close preview">&times;</button>
-      <div class="modal-stage" id="modalStage">
-        <div class="watch-shell">
-          <div class="watch-strap top"></div>
-          <div class="watch-strap bottom"></div>
-          <div class="watch-lugs"></div>
-          <div class="watch-case">
-            <div class="watch-crown"></div>
-            <div class="watch-pusher p1"></div>
-            <div class="watch-pusher p2"></div>
-            <div class="screen" id="modalScreen"></div>
-          </div>
+      <div class="modal-stage-wrap" id="modalStageWrap">
+        <div class="watch-stage">
+          <img class="watch-photo" id="modalWatchPhoto" src="assets/watch-classic.jpg" alt="Smartwatch preview" />
+          <div class="watch-screen" id="modalScreen"></div>
         </div>
       </div>
       <div class="modal-panel">
-        <div class="eyebrow" style="margin-bottom:4px">Interactive Preview</div>
+        <div class="eyebrow" style="margin-bottom:4px">Live Preview Mode</div>
         <h3 id="modalTitle">Botanica Gold</h3>
         <p class="desc" id="modalDesc"></p>
 
@@ -595,7 +474,7 @@
         <div class="group-title">Display Options</div>
         <div class="opt-grid">
           <button class="aod-btn" id="modalAodBtn" type="button">Always-On Display (AOD)</button>
-          <button class="aod-btn" id="modalScaleBtn" type="button">True 42mm Wrist Size</button>
+          <button class="aod-btn" id="modalScaleBtn" type="button">Compact Wrist Scale</button>
         </div>
       </div>
     </div>
@@ -603,10 +482,10 @@
 
   <script>
     const WATCH_MODELS = [
-      { id: "classic", name: "Galaxy Classic • Rose Gold" },
-      { id: "pixel", name: "Pixel Watch • Champagne" },
-      { id: "ultra", name: "Galaxy Ultra • Titanium" },
-      { id: "silver", name: "Dress Steel • Silver" }
+      { id: "classic", name: "Galaxy Classic • Rose Gold", photo: "assets/watch-classic.jpg" },
+      { id: "pixel", name: "Pixel Watch • Champagne", photo: "assets/watch-pixel.jpg" },
+      { id: "ultra", name: "Galaxy Ultra • Titanium", photo: "assets/watch-ultra.jpg" },
+      { id: "neutral", name: "Neutral Studio", photo: null }
     ];
 
     const PALETTES = [
@@ -649,7 +528,6 @@
     let currentMotif = "laurel";
     let isAod = false;
     let isRealScale = false;
-    let openFaceId = null;
 
     function faceSvg(id) {
       if (id === "botanica") {
@@ -755,8 +633,7 @@
       </svg>`;
     }
 
-    // Populate card watch faces
-    document.querySelectorAll(".screen[data-face]").forEach(el => {
+    document.querySelectorAll(".watch-screen[data-face]").forEach(el => {
       el.innerHTML = faceSvg(el.dataset.face);
     });
 
@@ -802,11 +679,10 @@
     });
 
     const modal = document.getElementById("previewModal");
-    const modalStage = document.getElementById("modalStage");
+    const modalStageWrap = document.getElementById("modalStageWrap");
     const modalScreen = document.getElementById("modalScreen");
 
     function openModal(faceId) {
-      openFaceId = faceId;
       document.getElementById("modalTitle").textContent = FACES[faceId].title;
       document.getElementById("modalDesc").textContent = FACES[faceId].desc;
       document.getElementById("modalMotifWrap").style.display = faceId === "botanica" ? "block" : "none";
@@ -827,14 +703,18 @@
     document.getElementById("modalScaleBtn").onclick = () => { isRealScale = !isRealScale; syncUI(); };
 
     function syncUI() {
+      const modelObj = WATCH_MODELS.find(m => m.id === currentModel);
       document.body.setAttribute("data-watch-model", currentModel);
+      if (modelObj && modelObj.photo) {
+        document.querySelectorAll(".watch-photo").forEach(img => { img.src = modelObj.photo; });
+      }
       document.querySelectorAll("[data-model-id]").forEach(b => b.classList.toggle("active", b.dataset.modelId === currentModel));
       document.querySelectorAll("[data-palette-name]").forEach(b => b.classList.toggle("active", b.dataset.paletteName === currentPalette.name));
       document.querySelectorAll("[data-motif-id]").forEach(b => b.classList.toggle("active", b.dataset.motifId === currentMotif));
       document.getElementById("aodBtn").classList.toggle("active", isAod);
       document.getElementById("modalAodBtn").classList.toggle("active", isAod);
       document.getElementById("modalScaleBtn").classList.toggle("active", isRealScale);
-      modalStage.classList.toggle("real-scale", isRealScale);
+      modalStageWrap.classList.toggle("real-scale", isRealScale);
 
       document.querySelectorAll(".dial-bg").forEach(el => el.setAttribute("fill", isAod ? "#000000" : currentPalette.c1));
       document.querySelectorAll(".accent-fill").forEach(el => el.setAttribute("fill", currentPalette.c0));

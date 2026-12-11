@@ -261,10 +261,11 @@
 
     // --- State ---
     const MODELS = [
-      { id: "gw7_rose", name: "Galaxy Watch 7 • Rose Gold", frame: 0xe3b19c, metalness: 0.92, roughness: 0.22, belt: 0xded3bf },
-      { id: "gw7_champagne", name: "Galaxy Watch 7 • Champagne", frame: 0xe5ca94, metalness: 0.92, roughness: 0.2, belt: 0x8d8276 },
-      { id: "gw7_titanium", name: "Galaxy Watch 7 • Titanium", frame: 0x737985, metalness: 0.88, roughness: 0.3, belt: 0x1c1e24 },
-      { id: "gw7_silver", name: "Galaxy Watch 7 • Silver", frame: 0xdde2ea, metalness: 0.94, roughness: 0.16, belt: 0x182032 }
+      { id: "ultra_titanium", file: "ultra", name: "Ultra CAD • Titanium", frame: 0x8a909a, metalness: 0.92, roughness: 0.26, belt: 0x1a1c22 },
+      { id: "ultra_rose", file: "ultra", name: "Ultra CAD • Rose Gold", frame: 0xe2b09b, metalness: 0.92, roughness: 0.22, belt: 0xd9ceba },
+      { id: "gw7_rose", file: "gw7", name: "Galaxy Watch 7 • Rose Gold", frame: 0xe3b19c, metalness: 0.92, roughness: 0.22, belt: 0xded3bf },
+      { id: "gw7_champagne", file: "gw7", name: "Galaxy Watch 7 • Champagne", frame: 0xe5ca94, metalness: 0.92, roughness: 0.2, belt: 0x8d8276 },
+      { id: "gw7_silver", file: "gw7", name: "Galaxy Watch 7 • Silver", frame: 0xdde2ea, metalness: 0.94, roughness: 0.16, belt: 0x182032 }
     ];
     const FACES = [
       { id: "botanica", name: "Botanica Gold" },
@@ -296,7 +297,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const state = {
-      model: MODELS.some(m => m.id === params.get("model")) ? params.get("model") : "gw7_rose",
+      model: MODELS.some(m => m.id === params.get("model")) ? params.get("model") : "ultra_titanium",
       face: FACES.some(f => f.id === params.get("face")) ? params.get("face") : "botanica",
       motif: "laurel",
       palette: PALETTES[0],
@@ -375,36 +376,42 @@
       metalness: 0.05
     });
 
-    // --- Real Samsung Galaxy Watch 7 GLB Loader & Dynamic Finish Styling ---
+    // --- Multi-GLB Watch Loader (Custom Blender Ultra CAD + Real Samsung Galaxy Watch 7) ---
     const watchRoot = new THREE.Group();
     scene.add(watchRoot);
 
-    let gw7Scene = null;
+    const loadedModels = { ultra: null, gw7: null };
     const gltfLoader = new GLTFLoader();
 
     function applyModelFinish(modelId) {
-      if (!gw7Scene) return;
       const cfg = MODELS.find(m => m.id === modelId) || MODELS[0];
-      gw7Scene.traverse(obj => {
+      const activeObj = loadedModels[cfg.file];
+      if (!activeObj) return;
+
+      Object.entries(loadedModels).forEach(([k, obj]) => {
+        if (obj) obj.visible = (k === cfg.file);
+      });
+
+      activeObj.traverse(obj => {
         if (!obj.isMesh || !obj.material) return;
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         mats.forEach(mat => {
           const n = (mat.name || "").toLowerCase();
-          if (n === "frame") {
+          if (n === "frame" || n === "ultra_titanium") {
             mat.color.setHex(cfg.frame);
             mat.metalness = cfg.metalness;
             mat.roughness = cfg.roughness;
             mat.needsUpdate = true;
-          } else if (n.startsWith("belt")) {
+          } else if (n.startsWith("belt") || n === "ultra_strap") {
             mat.color.setHex(cfg.belt);
             mat.metalness = 0.05;
-            mat.roughness = 0.72;
+            mat.roughness = 0.70;
             mat.needsUpdate = true;
-          } else if (n === "glass") {
+          } else if (n === "glass" || n === "ultra_glass") {
             mat.transparent = true;
-            mat.opacity = 0.14;
-            mat.roughness = 0.04;
-            mat.metalness = 0.1;
+            mat.opacity = 0.12;
+            mat.roughness = 0.03;
+            mat.metalness = 0.05;
             mat.depthWrite = false;
             mat.needsUpdate = true;
           }
@@ -413,38 +420,56 @@
     }
 
     function buildWatchModel(modelId) {
-      if (gw7Scene) {
+      const cfg = MODELS.find(m => m.id === modelId) || MODELS[0];
+      if (loadedModels[cfg.file]) {
         applyModelFinish(modelId);
         return;
       }
+
+      const url = cfg.file === "ultra"
+        ? "./assets/models/aurelia-ultra-blender.glb"
+        : "./assets/models/galaxy-watch-7.glb";
+
       gltfLoader.load(
-        "./assets/models/galaxy-watch-7.glb",
+        url,
         (gltf) => {
-          gw7Scene = gltf.scene;
+          const root = gltf.scene;
+          if (cfg.file === "ultra") {
+            root.traverse(obj => {
+              if (obj.name === "LiveScreen" || (obj.isMesh && obj.material && obj.material.name === "Ultra_Screen")) {
+                obj.visible = false;
+              }
+            });
+            // In Blender, model faces +Z; glTF export maps Blender +Z to Three.js +Y -> rotate +90deg X to face +Z
+            const liveScreen = new THREE.Mesh(new THREE.CircleGeometry(0.845, 72), screenMat);
+            liveScreen.position.set(0, 0.185, 0);
+            liveScreen.rotation.x = -Math.PI / 2;
+            root.add(liveScreen);
 
-          // Hide the static baked screenshot Screen node and mount our live 1024x1024 AMOLED screen mesh
-          gw7Scene.traverse(obj => {
-            if (obj.name === "Screen" || (obj.isMesh && obj.material && obj.material.name === "Screen.001")) {
-              obj.visible = false;
-            }
-          });
+            root.rotation.x = Math.PI / 2;
+            root.scale.setScalar(0.95);
+            root.position.set(0, 0.05, 0.52);
+          } else {
+            root.traverse(obj => {
+              if (obj.name === "Screen" || (obj.isMesh && obj.material && obj.material.name === "Screen.001")) {
+                obj.visible = false;
+              }
+            });
+            const liveScreen = new THREE.Mesh(new THREE.CircleGeometry(0.308, 72), screenMat);
+            liveScreen.position.set(0, 0.0825, 0);
+            liveScreen.rotation.x = -Math.PI / 2;
+            root.add(liveScreen);
 
-          const liveScreen = new THREE.Mesh(new THREE.CircleGeometry(0.308, 72), screenMat);
-          liveScreen.position.set(0, 0.0825, 0);
-          liveScreen.rotation.x = -Math.PI / 2;
-          gw7Scene.add(liveScreen);
-
-          // Rotate flat +Y watch so dial faces +Z toward camera, crown on +X, straps vertical
-          gw7Scene.rotation.x = Math.PI / 2;
-          gw7Scene.scale.setScalar(2.75);
-          // Center watch dial cleanly at origin
-          gw7Scene.position.set(0, -0.15, 0);
-
-          watchRoot.add(gw7Scene);
+            root.rotation.x = Math.PI / 2;
+            root.scale.setScalar(2.75);
+            root.position.set(0, -0.15, 0);
+          }
+          loadedModels[cfg.file] = root;
+          watchRoot.add(root);
           applyModelFinish(state.model);
         },
         undefined,
-        (err) => console.error("Failed to load Galaxy Watch 7 GLB:", err)
+        (err) => console.error("Failed to load GLB:", url, err)
       );
     }
 

@@ -370,11 +370,11 @@
       { name: "Sage Ivory", c0: "#EDE8DC", c1: "#0E1612", c2: "#B5AFA1" }
     ];
     const CAM_PRESETS = [
-      { id: "hero", name: "3/4 Hero", pos: [1.55, 0.85, 3.65] },
-      { id: "front", name: "Front Dial", pos: [0, 0.02, 3.6] },
-      { id: "crown", name: "Crown Side", pos: [3.2, 0.35, 1.45] },
-      { id: "macro", name: "Macro Zoom", pos: [0.45, 0.25, 2.35] },
-      { id: "back", name: "Caseback Sensor", pos: [-1.1, 0.4, -3.55] }
+      { id: "hero", name: "3/4 Hero", pos: [1.85, 1.0, 4.45] },
+      { id: "front", name: "Front Dial", pos: [0, 0.02, 4.35] },
+      { id: "crown", name: "Crown Side", pos: [3.85, 0.42, 1.75] },
+      { id: "macro", name: "Macro Zoom", pos: [0.55, 0.30, 2.75] },
+      { id: "back", name: "Caseback Sensor", pos: [-1.35, 0.48, -4.3] }
     ];
 
     const params = new URLSearchParams(window.location.search);
@@ -392,9 +392,15 @@
     const container = document.getElementById("canvas-wrap");
     const scene = new THREE.Scene();
 
+    function getViewportCamScale() {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      if (aspect < 0.85) return Math.min(2.15, Math.max(1.38, 0.86 / aspect));
+      return 1.0;
+    }
+
     const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 50);
-    const isMobileInit = window.innerWidth < 700;
-    camera.position.set(isMobileInit ? 1.85 : 1.55, isMobileInit ? 1.0 : 0.85, isMobileInit ? 4.65 : 3.65);
+    const initScale = getViewportCamScale();
+    camera.position.set(1.85 * initScale, 1.0 * initScale, 4.45 * initScale);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -427,7 +433,7 @@
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
     controls.minDistance = 2.05;
-    controls.maxDistance = 6.8;
+    controls.maxDistance = 11.5;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 1.15;
 
@@ -868,7 +874,8 @@
         b.textContent = cp.name;
         b.onclick = () => {
           state.camPreset = cp.id;
-          targetCamPos = new THREE.Vector3(...cp.pos);
+          const sc = getViewportCamScale();
+          targetCamPos = new THREE.Vector3(cp.pos[0] * sc, cp.pos[1] * sc, cp.pos[2] * sc);
           renderUI();
         };
         cEl.appendChild(b);

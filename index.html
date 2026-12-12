@@ -18,6 +18,7 @@
       --muted: #98938a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body {
       background: radial-gradient(circle at 50% 0%, #171a24 0%, var(--bg) 55%);
       color: var(--text);
@@ -27,46 +28,48 @@
     }
     a { color: var(--gold); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1140px; width: 100%; margin: 0 auto; padding: 0 20px; }
 
     header {
       border-bottom: 1px solid var(--border);
-      padding: 18px 0;
+      padding: 14px 0;
       position: sticky;
       top: 0;
       background: rgba(9, 10, 14, 0.88);
       backdrop-filter: blur(12px);
       z-index: 20;
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
     .logo {
       display: inline-flex;
       align-items: center;
-      gap: 11px;
+      gap: 9px;
       font-family: Georgia, "Times New Roman", serif;
-      letter-spacing: 0.24em;
-      font-size: 14px;
+      letter-spacing: 0.20em;
+      font-size: 13.5px;
       color: var(--gold);
       text-transform: uppercase;
+      white-space: nowrap;
     }
-    .nav-links { display: flex; gap: 24px; font-size: 13px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 12px 18px; font-size: 13px; }
     .nav-links a { color: var(--muted); }
     .nav-links a:hover { color: var(--gold); text-decoration: none; }
 
-    .hero { text-align: center; padding: 68px 0 40px; }
-    .eyebrow { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
-    .hero h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(32px, 5vw, 52px); line-height: 1.15; margin-bottom: 16px; }
-    .hero p { max-width: 600px; margin: 0 auto 26px; color: var(--muted); font-size: 15.5px; }
+    .hero { text-align: center; padding: 48px 0 32px; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+    .hero h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(28px, 6.5vw, 52px); line-height: 1.15; margin-bottom: 14px; }
+    .hero p { max-width: 600px; margin: 0 auto 24px; color: var(--muted); font-size: 15px; }
 
-    .controls-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .controls-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
     .toolbar {
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
+      max-width: 100%;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
+      padding: 8px 12px;
+      border-radius: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
     }
@@ -267,9 +270,9 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
-      gap: 22px;
-      padding: 20px 0 70px;
+      grid-template-columns: repeat(auto-fit, minmax(min(252px, 100%), 1fr));
+      gap: 20px;
+      padding: 20px 0 64px;
     }
     .card {
       background: linear-gradient(180deg, rgba(22, 23, 30, 0.94) 0%, rgba(14, 15, 20, 0.98) 100%);
@@ -845,8 +848,9 @@
       requestAnimationFrame(tick);
     }
 
-    // --- Hyper-Realistic Spring-Damped Horological Light & Sapphire Reflection Engine ---
+    // --- Clean Studio Light Band Reflection Engine (Desktop mouse + Mobile scroll & touch!) ---
     (function initHorologyOptics() {
+      const isTouchDevice = window.matchMedia("(hover: none), (pointer: coarse)").matches;
       const targets = [
         ...Array.from(document.querySelectorAll(".card")).map(card => ({
           hit: card,
@@ -886,23 +890,60 @@
           if (!rafId) rafId = requestAnimationFrame(renderOptics);
         }
 
-        hit.addEventListener("pointermove", (e) => {
-          if (e.pointerType === "touch") return;
+        function updateFromClient(clientX, clientY) {
           const rect = stage.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          const nx = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+          const ny = ((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
           tx = Math.max(-1, Math.min(1, nx));
           ty = Math.max(-1, Math.min(1, ny));
           tActive = 1;
           kick();
+        }
+
+        hit.addEventListener("pointermove", (e) => {
+          updateFromClient(e.clientX, e.clientY);
         });
 
+        hit.addEventListener("touchstart", (e) => {
+          if (e.touches[0]) {
+            stage.style.setProperty("--h-scale", "1.045");
+            updateFromClient(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        hit.addEventListener("touchmove", (e) => {
+          if (e.touches[0]) updateFromClient(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        hit.addEventListener("touchend", () => {
+          stage.style.removeProperty("--h-scale");
+          if (!isTouchDevice) { tx = 0; ty = 0; tActive = 0; kick(); }
+        }, { passive: true });
+
         hit.addEventListener("pointerleave", () => {
-          tx = 0;
-          ty = 0;
-          tActive = 0;
-          kick();
+          if (!isTouchDevice) {
+            tx = 0;
+            ty = 0;
+            tActive = 0;
+            kick();
+          }
         });
+
+        // Mobile scroll-driven studio light sweep: as you scroll past each watch, the light band glides across the crystal!
+        if (isTouchDevice) {
+          const syncScrollLight = () => {
+            const rect = stage.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            const center = rect.top + rect.height * 0.5;
+            const norm = ((center / vh) - 0.5) * 2; // -1 (top) to +1 (bottom)
+            tx = Math.max(-1, Math.min(1, -norm * 0.95));
+            ty = Math.max(-1, Math.min(1, norm * 0.45));
+            tActive = Math.max(0.25, 1.0 - Math.abs(norm) * 0.65);
+            kick();
+          };
+          window.addEventListener("scroll", syncScrollLight, { passive: true });
+          syncScrollLight();
+        }
       });
     })();
 

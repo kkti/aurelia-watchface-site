@@ -109,7 +109,7 @@
     }
     .aod-btn.active { background: var(--gold); color: #090a0e; font-weight: 600; }
 
-    /* Unified Luxury Obsidian-Gold Velvet Stage + Interactive Horological Light & Sapphire Optics */
+    /* Unified Luxury Obsidian-Gold Velvet Stage + Seiko-Style Studio Scrim Optical Reflections */
     .watch-stage {
       position: relative;
       width: 100%;
@@ -121,23 +121,18 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 14px;
-      background: radial-gradient(circle at var(--lx, 50%) var(--ly, 42%), #211c15 0%, #0d0e13 56%, #07080b 100%);
+      background: linear-gradient(var(--bg-ang, 138deg), #1b1815 0%, #0d0e13 52%, #07080b 100%);
       border: 1px solid rgba(217, 184, 122, 0.16);
       box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.82);
       user-select: none;
       --h-scale: 1;
       --rx: 0deg;
       --ry: 0deg;
-      --lx: 50%;
-      --ly: 42%;
-      --gx: 28%;
-      --gy: 22%;
-      --arx: 74%;
-      --ary: 78%;
-      --band-pos: 26%;
-      --band-ang: 132deg;
-      --rim-ang: 32deg;
-      --glint-op: 0.22;
+      --bg-ang: 138deg;
+      --scrim-ang: 128deg;
+      --scrim-pos: 36%;
+      --rim-ang: 300deg;
+      --glint-op: 0.24;
       --case-op: 0;
       transform: perspective(780px) rotateX(var(--rx)) rotateY(var(--ry));
       transform-style: preserve-3d;
@@ -150,8 +145,8 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at var(--lx) var(--ly), rgba(226, 194, 133, 0.24) 0%, rgba(217, 184, 122, 0.05) 44%, transparent 74%);
-      opacity: 0.42;
+      background: linear-gradient(var(--bg-ang), rgba(217, 184, 122, 0.14) 0%, rgba(217, 184, 122, 0.03) 42%, transparent 72%);
+      opacity: 0.55;
       transition: opacity 0.35s ease;
     }
     .watch-stage::after {
@@ -161,9 +156,8 @@
       z-index: 4;
       pointer-events: none;
       border-radius: 18px;
-      background:
-        radial-gradient(circle 115px at var(--gx) var(--gy), rgba(255, 245, 224, calc(var(--case-op) * 0.22)) 0%, transparent 72%),
-        radial-gradient(ellipse 68% 72% at 50% 50%, transparent 52%, rgba(7, 8, 11, 0.72) 86%, #07080b 100%);
+      /* Clean studio vignette ONLY — zero blurry circular dot! */
+      background: radial-gradient(ellipse 70% 74% at 50% 50%, transparent 54%, rgba(7, 8, 11, 0.72) 86%, #07080b 100%);
     }
     .card:hover .watch-stage {
       border-color: rgba(217, 184, 122, 0.50);
@@ -200,7 +194,8 @@
     }
     .watch-screen svg { width: 100%; height: 100%; display: block; }
 
-    /* Hyper-Realistic Multi-Layer Domed Sapphire Crystal Reflections (Softbox + Diagonal Glint + AR Coating) */
+    /* Seiko-Style Studio Scrim Crystal Reflection:
+       Crisp sweeping linear softbox plane across one half of the crystal while the other half stays deep & razor-clear! */
     .watch-screen::before {
       content: "";
       position: absolute;
@@ -211,26 +206,22 @@
       mix-blend-mode: screen;
       opacity: var(--glint-op);
       background:
-        /* Layer 1: Primary convex domed sapphire softbox hotspot */
-        radial-gradient(ellipse 62% 44% at var(--gx) var(--gy),
-          rgba(255, 253, 248, 0.46) 0%,
-          rgba(255, 244, 224, 0.16) 36%,
-          transparent 72%),
-        /* Layer 2: Crisp anisotropic studio light-bar sweeping across the glass */
-        linear-gradient(var(--band-ang),
-          transparent calc(var(--band-pos) - 20%),
-          rgba(255, 250, 240, 0.06) calc(var(--band-pos) - 8%),
-          rgba(255, 255, 255, 0.34) var(--band-pos),
-          rgba(255, 246, 230, 0.07) calc(var(--band-pos) + 6%),
-          transparent calc(var(--band-pos) + 18%)),
-        /* Layer 3: Subtle authentic anti-reflective (AR) cobalt-blue / champagne counter-sheen */
-        radial-gradient(circle at var(--arx) var(--ary),
-          rgba(125, 178, 255, 0.18) 0%,
-          rgba(217, 184, 122, 0.07) 42%,
-          transparent 74%);
+        /* Broad silky studio scrim half-plane reflection with clean feathered edge */
+        linear-gradient(var(--scrim-ang),
+          rgba(255, 252, 246, 0.34) 0%,
+          rgba(244, 246, 252, 0.22) calc(var(--scrim-pos) - 24%),
+          rgba(255, 255, 255, 0.32) calc(var(--scrim-pos) - 6%),
+          rgba(255, 250, 242, 0.14) calc(var(--scrim-pos) + 2%),
+          rgba(217, 184, 122, 0.04) calc(var(--scrim-pos) + 10%),
+          transparent calc(var(--scrim-pos) + 16%)),
+        /* Secondary razor-thin parallel glass specular line (like a studio key-light strip) */
+        linear-gradient(var(--scrim-ang),
+          transparent calc(var(--scrim-pos) + 18%),
+          rgba(255, 253, 248, 0.22) calc(var(--scrim-pos) + 21%),
+          transparent calc(var(--scrim-pos) + 24%));
     }
 
-    /* Layer 4: Chamfered Sapphire Crystal Rim Fresnel Catchlight (orbits 360° around the bevel as you tilt!) */
+    /* Crisp Curved Sapphire Bevel & Metallic Rim Catchlight (tracks the light edge cleanly around the perimeter) */
     .watch-screen::after {
       content: "";
       position: absolute;
@@ -242,18 +233,17 @@
       background:
         conic-gradient(from var(--rim-ang),
           transparent 0deg,
-          rgba(255, 249, 235, 0.48) 22deg,
-          rgba(255, 255, 255, 0.62) 34deg,
-          rgba(217, 184, 122, 0.26) 52deg,
-          transparent 76deg,
-          transparent 180deg,
-          rgba(140, 186, 255, 0.24) 205deg,
-          rgba(255, 245, 225, 0.28) 222deg,
-          transparent 255deg);
-      -webkit-mask-image: radial-gradient(circle, transparent 89%, rgba(0, 0, 0, 0.7) 95%, #000 100%);
-      mask-image: radial-gradient(circle, transparent 89%, rgba(0, 0, 0, 0.7) 95%, #000 100%);
-      opacity: calc(0.28 + var(--glint-op) * 0.72);
-      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.12);
+          rgba(255, 252, 244, 0.62) 18deg,
+          rgba(255, 255, 255, 0.85) 36deg,
+          rgba(255, 244, 224, 0.34) 58deg,
+          transparent 84deg,
+          transparent 185deg,
+          rgba(226, 174, 118, 0.38) 210deg,
+          rgba(255, 228, 190, 0.26) 232deg,
+          transparent 262deg);
+      -webkit-mask-image: radial-gradient(circle, transparent 91%, rgba(0, 0, 0, 0.78) 96%, #000 100%);
+      mask-image: radial-gradient(circle, transparent 91%, rgba(0, 0, 0, 0.78) 96%, #000 100%);
+      opacity: calc(0.32 + var(--glint-op) * 0.68);
     }
 
     /* Mode 1: Neutral Studio Look (clean golden bezel ring on unified luxury stage) */
@@ -908,47 +898,31 @@
           cy += (ty - cy) * 0.13;
           cActive += (tActive - cActive) * 0.11;
 
-          // Physical wrist micro-tilt (±7.5 deg)
-          const rx = (-cy * 7.5).toFixed(2);
-          const ry = (cx * 7.5).toFixed(2);
+          // Physical wrist micro-tilt (±7 deg)
+          const rx = (-cy * 7.0).toFixed(2);
+          const ry = (cx * 7.0).toFixed(2);
 
-          // Studio velvet spotlight parallax
-          const lx = (50 + cx * 24).toFixed(1);
-          const ly = (42 + cy * 22).toFixed(1);
+          // Diagonal studio backdrop gradient angle gently rotates with tilt
+          const bgAng = (138 + cx * 28 - cy * 18).toFixed(1);
 
-          // Convex sapphire specular hotspot moves opposite the tilt (physically accurate reflection!)
-          const gx = (50 - cx * 44).toFixed(1);
-          const gy = (44 - cy * 44).toFixed(1);
+          // Seiko-style linear studio scrim reflection plane sweeps smoothly across the crystal
+          const scrimPos = (38 + (cx * 0.78 + cy * 0.52) * 52).toFixed(1);
+          const scrimAng = (128 + cx * 32 - cy * 22).toFixed(1);
 
-          // Opposite AR (anti-reflective) sapphire blue/champagne counter-glint
-          const arx = (50 + cx * 40).toFixed(1);
-          const ary = (52 + cy * 40).toFixed(1);
-
-          // Sweeping diagonal light-bar position & dynamic angle
-          const bandPos = (50 + (cx * 0.72 + cy * 0.54) * 62).toFixed(1);
-          const bandAng = (130 + cx * 26 - cy * 16).toFixed(1);
-
-          // 360° orbiting sapphire bevel Fresnel catchlight
+          // 360° orbiting sapphire bevel Fresnel catchlight (silver-white + warm copper opposite)
           const mag = Math.min(1, Math.hypot(cx, cy));
-          const rimAng = mag > 0.01 ? ((Math.atan2(cy, cx) * 180 / Math.PI) + 90).toFixed(1) : "32";
+          const rimAng = mag > 0.01 ? ((Math.atan2(cy, cx) * 180 / Math.PI) + 270).toFixed(1) : "300";
 
-          // Live intensity: quiet studio glint at rest (0.22), vivid crystalline sparkle as you tilt!
-          const glintOp = (0.22 + cActive * (0.34 + mag * 0.44)).toFixed(3);
-          const caseOp = (cActive * (0.45 + mag * 0.55)).toFixed(3);
+          // Quiet refined rest sheen (0.24) -> crisp studio reflection as you tilt into the light
+          const glintOp = (0.24 + cActive * (0.38 + mag * 0.38)).toFixed(3);
 
           stage.style.setProperty("--rx", rx + "deg");
           stage.style.setProperty("--ry", ry + "deg");
-          stage.style.setProperty("--lx", lx + "%");
-          stage.style.setProperty("--ly", ly + "%");
-          stage.style.setProperty("--gx", gx + "%");
-          stage.style.setProperty("--gy", gy + "%");
-          stage.style.setProperty("--arx", arx + "%");
-          stage.style.setProperty("--ary", ary + "%");
-          stage.style.setProperty("--band-pos", bandPos + "%");
-          stage.style.setProperty("--band-ang", bandAng + "deg");
+          stage.style.setProperty("--bg-ang", bgAng + "deg");
+          stage.style.setProperty("--scrim-pos", scrimPos + "%");
+          stage.style.setProperty("--scrim-ang", scrimAng + "deg");
           stage.style.setProperty("--rim-ang", rimAng + "deg");
           stage.style.setProperty("--glint-op", glintOp);
-          stage.style.setProperty("--case-op", caseOp);
 
           const settled = Math.abs(tx - cx) < 0.001 && Math.abs(ty - cy) < 0.001 && Math.abs(tActive - cActive) < 0.002;
           if (!settled) {
